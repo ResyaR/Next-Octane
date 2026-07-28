@@ -1,64 +1,44 @@
-import Image from "next/image";
+import { CounterDisplay } from "./components/CounterDisplay";
+import { CounterButton } from "./components/CounterButton";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen elysia-bg-grid text-slate-100 font-sans selection:bg-pink-500/20 selection:text-pink-200 antialiased relative overflow-hidden flex flex-col">
+      <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-transparent backdrop-blur-sm transition-all">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-pink-500 shadow-sm shadow-pink-500/80 animate-pulse" />
+              <span className="font-mono text-base font-bold tracking-tight text-white">
+                next-octane
+              </span>
+            </div>
+            <span className="hidden sm:inline-block rounded-full bg-slate-900/40 border border-white/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-400">
+              Signals Engine
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs font-medium text-slate-400">
+            <span className="flex items-center gap-1.5 rounded-full bg-pink-950/40 px-3 py-1 text-[11px] font-medium text-pink-300 border border-pink-700/30 shadow-sm shadow-pink-500/10 backdrop-blur-md">
+              <span className="h-1.5 w-1.5 rounded-full bg-pink-400 animate-pulse" />
+              <span>Engine Online</span>
+            </span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-pink-500/15 via-purple-500/10 to-transparent blur-[160px] pointer-events-none -z-10" />
+
+      <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 w-full flex flex-col gap-10 items-center my-auto">
+        <section className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+          <CounterDisplay />
+          <CounterButton />
+        </section>
+
+        <footer className="border-t border-slate-800/80 pt-6 w-full text-center text-xs text-slate-500 font-mono flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span>next-octane Architecture &bull; Next.js 16 (Turbopack)</span>
+          <span className="text-pink-400/80 text-[11px]">Tactile Keyboard Navigation Active</span>
+        </footer>
       </main>
     </div>
   );

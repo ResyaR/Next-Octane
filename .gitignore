@@ -20,6 +20,11 @@
 # production
 /build
 
+# agents 
+.agents/
+.agent/
+.gemini/
+
 # misc
 .DS_Store
 *.pem
