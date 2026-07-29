@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { OctaneCompat } from 'octane/react';
+import Table, { typePrototypeTable } from '../components/Table';
 import { OctaneTestCard } from './OctaneTestCard';
-import { OctaneTableIsland } from '../components/OctaneTable';
 
 export function OctaneTestSection() {
   const [testCount, setTestCount] = useState(42);
@@ -20,7 +20,7 @@ export function OctaneTestSection() {
 
   const [selectedRows, setSelectedRows] = useState<Array<Record<string, any>>>([]);
 
-  const prototypes = [
+  const prototypes: typePrototypeTable[] = [
     { name: '#numRow', label: 'No.', render: (_: any, idx: number) => `#${idx}` },
     { name: 'id', label: 'ID Pengguna' },
     { name: 'name', label: 'Nama Lengkap' },
@@ -45,6 +45,20 @@ export function OctaneTestSection() {
     { name: '#actions', label: 'Aksi' }
   ];
 
+  const actionsSingle = [
+    { label: 'detail', onClick: (row: any) => alert(`[Aksi Octane Table] Detail: ${row.name}`) },
+    { label: 'edit', onClick: (row: any) => alert(`[Aksi Octane Table] Edit: ${row.name}`) },
+    {
+      label: 'hapus',
+      onClick: (row: any) => {
+        if (confirm(`Hapus data ${row.name}?`)) {
+          setTableData(prev => prev.filter(r => r.id !== row.id));
+          setSelectedRows(prev => prev.filter(r => r.id !== row.id));
+        }
+      }
+    },
+  ];
+
   const handleToggleSelectAll = (checked: boolean) => {
     setSelectedRows(checked ? [...tableData] : []);
   };
@@ -55,17 +69,6 @@ export function OctaneTestSection() {
       if (exists) return prev.filter(r => r.id !== row.id);
       return [...prev, row];
     });
-  };
-
-  const handleActionClick = (actionLabel: string, row: Record<string, any>) => {
-    if (actionLabel === 'hapus') {
-      if (confirm(`Apakah Anda yakin ingin menghapus ${row.name}?`)) {
-        setTableData(prev => prev.filter(r => r.id !== row.id));
-        setSelectedRows(prev => prev.filter(r => r.id !== row.id));
-      }
-    } else {
-      alert(`[Aksi Octane: ${actionLabel.toUpperCase()}] Pengguna: ${row.name} (${row.email})`);
-    }
   };
 
   const handleIncrement = () => setTestCount(prev => prev + 1);
@@ -93,30 +96,30 @@ export function OctaneTestSection() {
         }}
       />
 
-      {/* Pure Octane Engine Table Island Hosted via OctaneCompat */}
+      {/* Pure Octane Engine Table Component (Table.tsx) Hosted via OctaneCompat */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse" />
             <h3 className="text-base font-semibold text-white tracking-tight">
-              Tabel Pengguna Enterprise (Pure Octane Engine Island via &lt;OctaneCompat /&gt;)
+              Tabel Pengguna Enterprise (Pure Octane Table.tsx via &lt;OctaneCompat /&gt;)
             </h3>
           </div>
           <span className="text-xs font-mono text-pink-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
-            Octane Native Island
+            Table.tsx (Octane Engine)
           </span>
         </div>
 
         <OctaneCompat
-          component={OctaneTableIsland}
+          component={Table}
           props={{
-            prototypes,
+            prototypeTable: prototypes,
+            actionsSingle: actionsSingle as any,
             data: tableData,
             selectedRows,
             primaryKey: 'id',
             onToggleSelectAll: handleToggleSelectAll,
             onToggleSelectRow: handleToggleSelectRow,
-            onActionClick: handleActionClick
           }}
         />
       </div>
