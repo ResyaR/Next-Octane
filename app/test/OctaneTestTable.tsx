@@ -27,80 +27,77 @@ export function OctaneTestTable({
     : people.filter(p => p.status === filterStatus);
 
   return createElement('div', {
-    className: 'w-full rounded-2xl border border-slate-800 bg-slate-900/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col gap-6 shadow-2xl mt-4 font-sans',
+    className: 'w-full rounded-xl border border-slate-800 bg-slate-900/90 p-6 flex flex-col gap-5 font-sans shadow-lg',
     children: [
-      /* Header Controls */
+      /* Top Bar: Title & Action Controls */
       createElement('div', {
-        key: 'header-controls',
-        className: 'flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4',
+        key: 'top-bar',
+        className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4',
         children: [
           createElement('div', {
-            key: 'header-title-box',
+            key: 'title-info',
             className: 'flex flex-col gap-1',
             children: [
-              createElement('div', {
-                key: 'title-row',
-                className: 'flex items-center gap-2',
-                children: [
-                  createElement('span', { key: 'dot', className: 'h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse' }),
-                  createElement('h3', { key: 'title', className: 'text-lg font-bold text-white tracking-tight', children: 'Tabel Pengguna Octane Engine' })
-                ]
-              }),
-              createElement('p', { key: 'subtitle', className: 'text-xs text-slate-400', children: 'Tabel data pengguna standar yang diproses & dirender via <OctaneCompat />' })
+              createElement('h3', { key: 'head-title', className: 'text-base font-semibold text-white tracking-tight', children: 'Daftar Pengguna Sistem' }),
+              createElement('p', { key: 'sub-title', className: 'text-xs text-slate-400', children: 'Kelola data pengguna, peran, departemen, dan status operasional.' })
             ]
           }),
 
-          /* Filter Buttons & Refresh */
           createElement('div', {
-            key: 'filter-buttons-box',
-            className: 'flex flex-wrap items-center gap-2',
+            key: 'action-group',
+            className: 'flex items-center gap-3',
             children: [
-              ...['Semua', 'Aktif', 'Cuti', 'Non Aktif'].map(status =>
-                createElement('button', {
-                  key: `btn-${status}`,
-                  onClick: () => onFilterChange(status),
-                  className: `px-3 py-1 rounded-full text-xs font-mono transition ${
-                    filterStatus === status
-                      ? 'bg-pink-500/20 text-pink-300 border border-pink-500/40 font-semibold'
-                      : 'bg-slate-800/80 text-slate-400 hover:text-white border border-slate-700/60'
-                  }`,
-                  children: status
-                })
-              ),
+              createElement('div', {
+                key: 'filter-wrapper',
+                className: 'flex items-center gap-2 text-xs text-slate-400',
+                children: [
+                  createElement('span', { key: 'filter-lbl', children: 'Status:' }),
+                  createElement('select', {
+                    key: 'filter-select',
+                    value: filterStatus,
+                    onChange: (e: any) => onFilterChange(e.target.value),
+                    className: 'bg-slate-950 text-slate-200 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none focus:border-slate-500 transition',
+                    children: ['Semua', 'Aktif', 'Cuti', 'Non Aktif'].map(st =>
+                      createElement('option', { key: st, value: st, children: st })
+                    )
+                  })
+                ]
+              }),
+
               createElement('button', {
-                key: 'btn-refresh',
+                key: 'btn-refresh-formal',
                 onClick: onRefresh,
-                className: 'ml-2 px-3 py-1 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-medium text-xs transition active:scale-95 shadow-md shadow-pink-950/30',
-                children: '🔄 Muat Ulang Data'
+                className: 'px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs border border-slate-700 transition active:scale-95',
+                children: 'Muat Ulang'
               })
             ]
           })
         ]
       }),
 
-      /* Table Container */
+      /* Formal Standard Table */
       createElement('div', {
-        key: 'table-container',
-        className: 'w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 font-mono text-xs',
+        key: 'table-formal-wrapper',
+        className: 'w-full overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/60 text-xs',
         children: [
           createElement('table', {
-            key: 'main-table',
+            key: 'formal-table',
             className: 'w-full text-left border-collapse',
             children: [
-              /* Table Head */
+              /* Table Header */
               createElement('thead', {
-                key: 'table-head',
-                className: 'bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800',
+                key: 'formal-thead',
+                className: 'bg-slate-900/90 text-slate-400 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-800',
                 children: [
                   createElement('tr', {
-                    key: 'head-row',
+                    key: 'head-row-formal',
                     children: [
-                      createElement('th', { key: 'h-id', className: 'p-3.5', children: 'ID Pengguna' }),
-                      createElement('th', { key: 'h-name', className: 'p-3.5', children: 'Nama Lengkap' }),
-                      createElement('th', { key: 'h-email', className: 'p-3.5', children: 'Email' }),
-                      createElement('th', { key: 'h-role', className: 'p-3.5', children: 'Peran / Jabatan' }),
-                      createElement('th', { key: 'h-dept', className: 'p-3.5', children: 'Departemen' }),
-                      createElement('th', { key: 'h-status', className: 'p-3.5 text-right', children: 'Status' }),
+                      createElement('th', { key: 'th-id', className: 'px-4 py-3 font-semibold text-slate-300', children: 'ID' }),
+                      createElement('th', { key: 'th-name', className: 'px-4 py-3 font-semibold text-slate-300', children: 'Nama' }),
+                      createElement('th', { key: 'th-email', className: 'px-4 py-3 font-semibold text-slate-300', children: 'Email' }),
+                      createElement('th', { key: 'th-role', className: 'px-4 py-3 font-semibold text-slate-300', children: 'Jabatan' }),
+                      createElement('th', { key: 'th-dept', className: 'px-4 py-3 font-semibold text-slate-300', children: 'Departemen' }),
+                      createElement('th', { key: 'th-status', className: 'px-4 py-3 font-semibold text-slate-300 text-right', children: 'Status' }),
                     ]
                   })
                 ]
@@ -108,46 +105,31 @@ export function OctaneTestTable({
 
               /* Table Body */
               createElement('tbody', {
-                key: 'table-body',
-                className: 'divide-y divide-slate-800/60 text-slate-300',
-                children: filteredPeople.map((person) =>
+                key: 'formal-tbody',
+                className: 'divide-y divide-slate-800/80 text-slate-300',
+                children: filteredPeople.map((person, idx) =>
                   createElement('tr', {
                     key: person.id,
-                    className: 'hover:bg-slate-900/50 transition',
+                    className: `transition hover:bg-slate-900/70 ${idx % 2 === 1 ? 'bg-slate-900/30' : 'bg-transparent'}`,
                     children: [
-                      createElement('td', { key: 'c-id', className: 'p-3.5 text-pink-400 font-semibold', children: person.id }),
-                      createElement('td', { key: 'c-name', className: 'p-3.5 font-medium text-white', children: person.name }),
-                      createElement('td', { key: 'c-email', className: 'p-3.5 text-slate-400', children: person.email }),
-                      createElement('td', { key: 'c-role', className: 'p-3.5 text-slate-200', children: person.role }),
-                      createElement('td', { key: 'c-dept', className: 'p-3.5 text-slate-400', children: person.department }),
+                      createElement('td', { key: 'td-id', className: 'px-4 py-3 font-mono font-medium text-slate-400', children: person.id }),
+                      createElement('td', { key: 'td-name', className: 'px-4 py-3 font-medium text-white', children: person.name }),
+                      createElement('td', { key: 'td-email', className: 'px-4 py-3 text-slate-400', children: person.email }),
+                      createElement('td', { key: 'td-role', className: 'px-4 py-3 text-slate-300', children: person.role }),
+                      createElement('td', { key: 'td-dept', className: 'px-4 py-3 text-slate-400', children: person.department }),
                       createElement('td', {
-                        key: 'c-status',
-                        className: 'p-3.5 text-right',
+                        key: 'td-status',
+                        className: 'px-4 py-3 text-right',
                         children: createElement('span', {
-                          key: 'badge-span',
-                          className: `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
+                          key: 'badge-formal',
+                          className: `inline-block px-2.5 py-0.5 rounded text-[11px] font-medium border ${
                             person.status === 'Aktif'
-                              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
                               : person.status === 'Cuti'
-                              ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                              ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
                               : 'bg-slate-800 text-slate-400 border-slate-700'
                           }`,
-                          children: [
-                            createElement('span', {
-                              key: 'dot',
-                              className: `h-1.5 w-1.5 rounded-full ${
-                                person.status === 'Aktif'
-                                  ? 'bg-emerald-400 animate-pulse'
-                                  : person.status === 'Cuti'
-                                  ? 'bg-amber-400'
-                                  : 'bg-slate-500'
-                              }`
-                            }),
-                            createElement('span', {
-                              key: 'label',
-                              children: person.status
-                            })
-                          ]
+                          children: person.status
                         })
                       })
                     ]
@@ -156,6 +138,16 @@ export function OctaneTestTable({
               })
             ]
           })
+        ]
+      }),
+
+      /* Footer Info */
+      createElement('div', {
+        key: 'table-footer',
+        className: 'flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-800/60',
+        children: [
+          createElement('span', { key: 'foot-count', children: `Menampilkan ${filteredPeople.length} dari ${people.length} pengguna` }),
+          createElement('span', { key: 'foot-engine', className: 'text-slate-400 font-mono text-[11px]', children: 'Powered by Octane Engine' })
         ]
       })
     ]
