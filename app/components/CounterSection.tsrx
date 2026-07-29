@@ -1,8 +1,6 @@
-'use client';
-
-import { useState } from 'react';
-import { CounterDisplay } from './CounterDisplay';
-import { CounterButton } from './CounterButton';
+import { useState } from 'octane';
+import { CounterDisplay } from './CounterDisplay.tsrx';
+import { CounterButton } from './CounterButton.tsrx';
 
 export function CounterSection() {
   const [count, setCount] = useState(100);

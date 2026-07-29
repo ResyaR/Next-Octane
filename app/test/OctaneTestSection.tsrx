@@ -1,9 +1,7 @@
-'use client';
-
-import { useState } from 'react';
+import { useState } from 'octane';
 import { OctaneCompat } from 'octane/react';
 import Table, { typePrototypeTable } from '../components/Table.tsrx';
-import { OctaneTestCard } from './OctaneTestCard';
+import { OctaneTestCard } from './OctaneTestCard.tsrx';
 
 export function OctaneTestSection() {
   const [testCount, setTestCount] = useState(42);
@@ -52,8 +50,8 @@ export function OctaneTestSection() {
       label: 'hapus',
       onClick: (row: any) => {
         if (confirm(`Hapus data ${row.name}?`)) {
-          setTableData(prev => prev.filter(r => r.id !== row.id));
-          setSelectedRows(prev => prev.filter(r => r.id !== row.id));
+          setTableData((prev: any[]) => prev.filter((r: any) => r.id !== row.id));
+          setSelectedRows((prev: any[]) => prev.filter((r: any) => r.id !== row.id));
         }
       }
     },
@@ -64,17 +62,17 @@ export function OctaneTestSection() {
   };
 
   const handleToggleSelectRow = (row: Record<string, any>) => {
-    setSelectedRows(prev => {
-      const exists = prev.some(r => r.id === row.id);
-      if (exists) return prev.filter(r => r.id !== row.id);
+    setSelectedRows((prev: any[]) => {
+      const exists = prev.some((r: any) => r.id === row.id);
+      if (exists) return prev.filter((r: any) => r.id !== row.id);
       return [...prev, row];
     });
   };
 
-  const handleIncrement = () => setTestCount(prev => prev + 1);
-  const handleDecrement = () => setTestCount(prev => prev - 1);
+  const handleIncrement = () => setTestCount((prev: number) => prev + 1);
+  const handleDecrement = () => setTestCount((prev: number) => prev - 1);
   const handleToggleMode = () => {
-    setEngineMode(prev => (prev === 'Standard' ? 'Turbo' : prev === 'Turbo' ? 'Hyper' : 'Standard'));
+    setEngineMode((prev: string) => (prev === 'Standard' ? 'Turbo' : prev === 'Turbo' ? 'Hyper' : 'Standard'));
   };
   const handleReset = () => {
     setTestCount(42);

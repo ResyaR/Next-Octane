@@ -1,5 +1,3 @@
-'use client';
-
 import Link from "next/link";
 import { ButtonHTMLAttributes, DetailedHTMLProps, ReactNode } from "react";
 import { UrlObject } from "url";

@@ -1,4 +1,7 @@
-import { CounterSection } from "./components/CounterSection";
+'use client';
+
+import { OctaneCompat } from "octane/react";
+import { CounterSection } from "./components/CounterSection.tsrx";
 
 export default function Home() {
   return (
@@ -13,7 +16,7 @@ export default function Home() {
               </span>
             </div>
             <span className="hidden sm:inline-block rounded-full bg-slate-900/40 border border-white/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-slate-400">
-              Octane Engine
+              Octane Engine (.tsrx)
             </span>
           </div>
 
@@ -29,10 +32,10 @@ export default function Home() {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-pink-500/15 via-purple-500/10 to-transparent blur-[160px] pointer-events-none -z-10" />
 
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16 w-full flex flex-col gap-10 items-center my-auto">
-        <CounterSection />
+        <OctaneCompat component={CounterSection} />
 
         <footer className="border-t border-slate-800/80 pt-6 w-full text-center text-xs text-slate-500 font-mono flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>next-octane Architecture &bull; Next.js 16 (Turbopack)</span>
+          <span>next-octane Architecture &bull; Next.js 16 (Turbopack) &bull; Native .tsrx</span>
           <span className="text-pink-400/80 text-[11px]">Tactile Keyboard Navigation Active</span>
         </footer>
       </main>
