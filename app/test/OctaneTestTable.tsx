@@ -1,34 +1,33 @@
 import { createElement } from 'octane';
 
-export interface OctaneNodeItem {
+export interface PersonItem {
   id: string;
   name: string;
-  mode: 'Hyper' | 'Turbo' | 'Standard';
-  opsPerSec: string;
-  memory: string;
-  latency: string;
-  status: 'Active' | 'Idle' | 'Optimizing';
+  email: string;
+  role: string;
+  department: string;
+  status: 'Aktif' | 'Cuti' | 'Non Aktif';
 }
 
 export interface OctaneTestTableProps {
-  nodes: OctaneNodeItem[];
-  filterMode: string;
-  onFilterChange: (mode: string) => void;
+  people: PersonItem[];
+  filterStatus: string;
+  onFilterChange: (status: string) => void;
   onRefresh: () => void;
 }
 
 export function OctaneTestTable({
-  nodes,
-  filterMode,
+  people,
+  filterStatus,
   onFilterChange,
   onRefresh,
 }: OctaneTestTableProps) {
-  const filteredNodes = filterMode === 'All'
-    ? nodes
-    : nodes.filter(n => n.mode === filterMode);
+  const filteredPeople = filterStatus === 'Semua'
+    ? people
+    : people.filter(p => p.status === filterStatus);
 
   return createElement('div', {
-    className: 'w-full rounded-2xl border border-slate-800 bg-slate-900/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col gap-6 shadow-2xl mt-8 font-sans',
+    className: 'w-full rounded-2xl border border-slate-800 bg-slate-900/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col gap-6 shadow-2xl mt-4 font-sans',
     children: [
       /* Header Controls */
       createElement('div', {
@@ -40,11 +39,11 @@ export function OctaneTestTable({
               createElement('div', {
                 className: 'flex items-center gap-2',
                 children: [
-                  createElement('span', { className: 'h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse' }),
-                  createElement('h3', { className: 'text-lg font-bold text-white tracking-tight', children: 'Octane High-Performance Data Table' })
+                  createElement('span', { className: 'h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse' }),
+                  createElement('h3', { className: 'text-lg font-bold text-white tracking-tight', children: 'Tabel Pengguna Octane Engine' })
                 ]
               }),
-              createElement('p', { className: 'text-xs text-slate-400', children: 'Tabel data real-time yang dirender di atas Octane Engine Island via <OctaneCompat />' })
+              createElement('p', { className: 'text-xs text-slate-400', children: 'Tabel data pengguna standar yang diproses & dirender via <OctaneCompat />' })
             ]
           }),
 
@@ -52,22 +51,22 @@ export function OctaneTestTable({
           createElement('div', {
             className: 'flex flex-wrap items-center gap-2',
             children: [
-              ...['All', 'Hyper', 'Turbo', 'Standard'].map(mode =>
+              ...['Semua', 'Aktif', 'Cuti', 'Non Aktif'].map(status =>
                 createElement('button', {
-                  key: mode,
-                  onClick: () => onFilterChange(mode),
+                  key: status,
+                  onClick: () => onFilterChange(status),
                   className: `px-3 py-1 rounded-full text-xs font-mono transition ${
-                    filterMode === mode
+                    filterStatus === status
                       ? 'bg-pink-500/20 text-pink-300 border border-pink-500/40 font-semibold'
                       : 'bg-slate-800/80 text-slate-400 hover:text-white border border-slate-700/60'
                   }`,
-                  children: mode
+                  children: status
                 })
               ),
               createElement('button', {
                 onClick: onRefresh,
                 className: 'ml-2 px-3 py-1 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-medium text-xs transition active:scale-95 shadow-md shadow-pink-950/30',
-                children: '⚡ Refresh Nodes'
+                children: '🔄 Muat Ulang Data'
               })
             ]
           })
@@ -87,12 +86,11 @@ export function OctaneTestTable({
                 children: [
                   createElement('tr', {
                     children: [
-                      createElement('th', { className: 'p-3.5', children: 'Node ID' }),
-                      createElement('th', { className: 'p-3.5', children: 'Node Name' }),
-                      createElement('th', { className: 'p-3.5', children: 'Engine Mode' }),
-                      createElement('th', { className: 'p-3.5', children: 'Throughput (ops/s)' }),
-                      createElement('th', { className: 'p-3.5', children: 'Memory' }),
-                      createElement('th', { className: 'p-3.5', children: 'Latency' }),
+                      createElement('th', { className: 'p-3.5', children: 'ID Pengguna' }),
+                      createElement('th', { className: 'p-3.5', children: 'Nama Lengkap' }),
+                      createElement('th', { className: 'p-3.5', children: 'Email' }),
+                      createElement('th', { className: 'p-3.5', children: 'Peran / Jabatan' }),
+                      createElement('th', { className: 'p-3.5', children: 'Departemen' }),
                       createElement('th', { className: 'p-3.5 text-right', children: 'Status' }),
                     ]
                   })
@@ -102,36 +100,23 @@ export function OctaneTestTable({
               /* Table Body */
               createElement('tbody', {
                 className: 'divide-y divide-slate-800/60 text-slate-300',
-                children: filteredNodes.map((node) =>
+                children: filteredPeople.map((person) =>
                   createElement('tr', {
-                    key: node.id,
+                    key: person.id,
                     className: 'hover:bg-slate-900/50 transition',
                     children: [
-                      createElement('td', { className: 'p-3.5 text-pink-400 font-semibold', children: node.id }),
-                      createElement('td', { className: 'p-3.5 font-medium text-white', children: node.name }),
-                      createElement('td', {
-                        className: 'p-3.5',
-                        children: createElement('span', {
-                          className: `px-2 py-0.5 rounded text-[10px] font-semibold border ${
-                            node.mode === 'Hyper'
-                              ? 'bg-purple-500/20 text-purple-300 border-purple-500/40'
-                              : node.mode === 'Turbo'
-                              ? 'bg-pink-500/20 text-pink-300 border-pink-500/40'
-                              : 'bg-slate-800 text-slate-300 border-slate-700'
-                          }`,
-                          children: node.mode
-                        })
-                      }),
-                      createElement('td', { className: 'p-3.5 text-emerald-400 font-bold', children: node.opsPerSec }),
-                      createElement('td', { className: 'p-3.5 text-slate-400', children: node.memory }),
-                      createElement('td', { className: 'p-3.5 text-slate-400', children: node.latency }),
+                      createElement('td', { className: 'p-3.5 text-pink-400 font-semibold', children: person.id }),
+                      createElement('td', { className: 'p-3.5 font-medium text-white', children: person.name }),
+                      createElement('td', { className: 'p-3.5 text-slate-400', children: person.email }),
+                      createElement('td', { className: 'p-3.5 text-slate-200', children: person.role }),
+                      createElement('td', { className: 'p-3.5 text-slate-400', children: person.department }),
                       createElement('td', {
                         className: 'p-3.5 text-right',
                         children: createElement('span', {
                           className: `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
-                            node.status === 'Active'
+                            person.status === 'Aktif'
                               ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                              : node.status === 'Optimizing'
+                              : person.status === 'Cuti'
                               ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
                               : 'bg-slate-800 text-slate-400 border-slate-700'
                           }`,
@@ -139,14 +124,14 @@ export function OctaneTestTable({
                             createElement('span', {
                               key: 'dot',
                               className: `h-1.5 w-1.5 rounded-full ${
-                                node.status === 'Active'
+                                person.status === 'Aktif'
                                   ? 'bg-emerald-400 animate-pulse'
-                                  : node.status === 'Optimizing'
-                                  ? 'bg-amber-400 animate-ping'
+                                  : person.status === 'Cuti'
+                                  ? 'bg-amber-400'
                                   : 'bg-slate-500'
                               }`
                             }),
-                            node.status
+                            person.status
                           ]
                         })
                       })
