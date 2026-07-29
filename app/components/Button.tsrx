@@ -1,18 +1,18 @@
 import Link from "next/link";
-import { ButtonHTMLAttributes, DetailedHTMLProps, ReactNode } from "react";
 import { UrlObject } from "url";
 import { cn } from "../utils/fe";
 
 export type typeButtonProps = {
   isLoading?: boolean;
   isResponsive?: boolean;
-  href?: string | UrlObject;
   variant?: 'btn' | 'btn-flat' | 'btn-outline' | 'btn-ghost' | 'btn-emerald' | 'btn-elysia';
-  children?: ReactNode;
-} & Omit<
-  DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>,
-  'isLoading'
->;
+  href?: string | UrlObject;
+  children?: any;
+  class?: string;
+  disabled?: boolean;
+  onClick?: (e: any) => void;
+  [key: string]: any;
+};
 
 export default function Button(&{
   class: btnClass,
