@@ -8,17 +8,14 @@ import {
   isValidElement,
   cloneElement,
   Children,
-} from 'octane';
-
-import type {
-  ReactNode,
-  Dispatch,
-  SetStateAction,
-  DetailedHTMLProps,
-  HTMLAttributes,
-  ThHTMLAttributes,
-  TdHTMLAttributes,
-  MouseEvent
+  type ReactNode,
+  type Dispatch,
+  type SetStateAction,
+  type DetailedHTMLProps,
+  type HTMLAttributes,
+  type ThHTMLAttributes,
+  type TdHTMLAttributes,
+  type MouseEvent
 } from 'react';
 
 export interface typeUtilityTable {
