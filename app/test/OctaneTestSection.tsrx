@@ -7,26 +7,26 @@ export function OctaneTestSection() {
   const [engineMode, setEngineMode] = useState<'Standard' | 'Turbo' | 'Hyper'>('Standard');
 
   const [tableData, setTableData] = useState([
-    { id: 'USR-001', name: 'Dominic Gannaway', email: 'dominic@octanejs.dev', role: 'Core Engine Creator', department: 'Framework Architecture', status: 'Aktif' },
-    { id: 'USR-002', name: 'Resya R', email: 'resya@octane.dev', role: 'Lead Frontend Engineer', department: 'Engineering', status: 'Aktif' },
-    { id: 'USR-003', name: 'Sarah Connor', email: 'sarah@cyberdyne.io', role: 'Security & QA Specialist', department: 'Quality Assurance', status: 'Aktif' },
-    { id: 'USR-004', name: 'Alex Rivera', email: 'alex@antigravity.ai', role: 'AI Systems Architect', department: 'Product AI', status: 'Cuti' },
-    { id: 'USR-005', name: 'Marcus Vance', email: 'marcus@vance.net', role: 'DevOps & Cloud Lead', department: 'Infrastructure', status: 'Aktif' },
-    { id: 'USR-006', name: 'Elena Rostova', email: 'elena@rostova.org', role: 'UI/UX Principal Designer', department: 'Design System', status: 'Non Aktif' },
+    { id: 'ANIM-001', name: 'Harimau Sumatra', email: 'sumatran.tiger@jungle.wild', role: 'Apex Predator', department: 'Mamalia Karnivora', status: 'Aktif' },
+    { id: 'ANIM-002', name: 'Elang Jawa', email: 'javan.eagle@sky.wild', role: 'Sky Hunter', department: 'Unggas Aves', status: 'Aktif' },
+    { id: 'ANIM-003', name: 'Komodo Dragon', email: 'komodo@komodoisland.wild', role: 'Reptile King', department: 'Reptilia', status: 'Aktif' },
+    { id: 'ANIM-004', name: 'Orangutan Borneo', email: 'orangutan@borneo.forest', role: 'Canopy Specialist', department: 'Primata', status: 'Cuti' },
+    { id: 'ANIM-005', name: 'Penyu Hijau', email: 'green.turtle@ocean.deep', role: 'Ocean Navigator', department: 'Reptilia Laut', status: 'Aktif' },
+    { id: 'ANIM-006', name: 'Badak Jawa', email: 'rhino@ujungkulon.park', role: 'Forest Guardian', department: 'Mamalia Herbivora', status: 'Non Aktif' },
   ]);
 
   const [selectedRows, setSelectedRows] = useState<Array<Record<string, any>>>([]);
 
   const prototypes: typePrototypeTable[] = [
     { name: '#numRow', label: 'No.', render: (_: any, idx?: number) => `#${idx ?? 1}` },
-    { name: 'id', label: 'ID Pengguna' },
-    { name: 'name', label: 'Nama Lengkap' },
-    { name: 'email', label: 'Email' },
-    { name: 'role', label: 'Jabatan' },
-    { name: 'department', label: 'Departemen' },
+    { name: 'id', label: 'ID Satwa' },
+    { name: 'name', label: 'Nama Hewan' },
+    { name: 'email', label: 'Email Habitat' },
+    { name: 'role', label: 'Peran Ekosistem' },
+    { name: 'department', label: 'Kategori Spesies' },
     {
       name: 'status',
-      label: 'Status',
+      label: 'Status Conservation',
       render: (row: any) => (
         <span className={`px-2.5 py-0.5 rounded text-[11px] font-medium border ${
           row.status === 'Aktif'
@@ -43,8 +43,8 @@ export function OctaneTestSection() {
   ];
 
   const actionsSingle = [
-    { label: 'detail', onClick: (row: any) => alert(`[Octane .tsrx Table] Detail: ${row.name}`) },
-    { label: 'edit', onClick: (row: any) => alert(`[Octane .tsrx Table] Edit: ${row.name}`) },
+    { label: 'detail', onClick: (row: any) => alert(`[Octane .tsrx Table] Detail Satwa: ${row.name}`) },
+    { label: 'edit', onClick: (row: any) => alert(`[Octane .tsrx Table] Edit Satwa: ${row.name}`) },
     {
       label: 'hapus',
       onClick: (row: any) => {
@@ -96,7 +96,7 @@ export function OctaneTestSection() {
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse" />
             <h3 className="text-base font-semibold text-white tracking-tight">
-              Tabel Pengguna Enterprise (Native Octane Table.tsrx)
+              Tabel Satwa & Spesies (Native Octane Table.tsrx)
             </h3>
           </div>
           <span className="text-xs font-mono text-pink-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
