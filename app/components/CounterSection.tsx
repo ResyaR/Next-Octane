@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { OctaneCompat } from 'octane/react';
 import { CounterDisplay } from './CounterDisplay';
 import { CounterButton } from './CounterButton';
 
@@ -11,17 +10,13 @@ export function CounterSection() {
 
   return (
     <section className="w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-      <OctaneCompat>
-        <CounterDisplay count={count} userStatus={userStatus} />
-      </OctaneCompat>
-      <OctaneCompat>
-        <CounterButton
-          count={count}
-          setCount={setCount}
-          userStatus={userStatus}
-          setUserStatus={setUserStatus}
-        />
-      </OctaneCompat>
+      <CounterDisplay count={count} userStatus={userStatus} />
+      <CounterButton
+        count={count}
+        setCount={setCount}
+        userStatus={userStatus}
+        setUserStatus={setUserStatus}
+      />
     </section>
   );
 }
