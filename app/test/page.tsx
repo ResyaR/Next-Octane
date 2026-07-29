@@ -1,9 +1,7 @@
-import { OctaneTestSection } from './OctaneTestSection.tsrx';
+'use client';
 
-export const metadata = {
-  title: "Octane Engine Playground | Next-Octane",
-  description: "Official Octane UI Engine Subtree Island Demonstration in Next.js 16 (Turbopack).",
-};
+import { OctaneCompat } from 'octane/react';
+import { OctaneTestSection } from './OctaneTestSection.tsrx';
 
 export default function TestPage() {
   return (
@@ -31,8 +29,8 @@ export default function TestPage() {
           </p>
         </div>
 
-        {/* Octane Subtree Section */}
-        <OctaneTestSection />
+        {/* Octane Subtree Section Hosted via OctaneCompat */}
+        <OctaneCompat component={OctaneTestSection} />
       </div>
     </main>
   );
