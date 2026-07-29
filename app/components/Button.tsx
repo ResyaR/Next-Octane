@@ -4,10 +4,9 @@ import Link from "next/link";
 import { ButtonHTMLAttributes, DetailedHTMLProps, ReactNode } from "react";
 import { UrlObject } from "url";
 import { cn } from "../utils/fe";
-import { get } from "octanejs";
 
 export type typeButtonProps = {
-  isLoading?: boolean | any;
+  isLoading?: boolean;
   isResponsive?: boolean;
   href?: string | UrlObject;
   variant?: 'btn' | 'btn-flat' | 'btn-outline' | 'btn-ghost' | 'btn-emerald' | 'btn-elysia';
@@ -20,19 +19,14 @@ export type typeButtonProps = {
 export default function Button({
   className,
   children,
-  isLoading,
+  isLoading = false,
   disabled,
   isResponsive,
   variant = 'btn',
   href,
   ...props
 }: typeButtonProps) {
-  const loading: boolean = Boolean(
-    typeof isLoading === 'object' && isLoading !== null && 'get' in isLoading
-      ? get(isLoading as any)
-      : Boolean(isLoading)
-  );
-
+  const loading = Boolean(isLoading);
   const Tag: any = href ? Link : 'button';
 
   return (
@@ -42,16 +36,12 @@ export default function Button({
         {
           'bg-[#ec4899] hover:bg-[#db2777] text-white border-[#ec4899] shadow-md shadow-pink-500/20 font-bold':
             variant === 'btn' || variant === 'btn-elysia',
-
           'bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border-slate-700/80':
             variant === 'btn-flat',
-
           'bg-slate-900/60 hover:bg-slate-800/80 text-pink-300 border-pink-500/30 hover:border-pink-500/60 shadow-2xs':
             variant === 'btn-outline',
-
           'bg-transparent hover:bg-slate-800/50 text-slate-300 border-transparent':
             variant === 'btn-ghost',
-
           'opacity-75 cursor-not-allowed': loading,
           'w-full sm:w-auto': isResponsive,
         },

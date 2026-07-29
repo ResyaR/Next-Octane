@@ -1,41 +1,15 @@
 'use client';
 
-import { useRef, useEffect as useReactEffect, useState } from 'react';
-import { createSignal, createEffect, get } from 'octanejs';
+import { useState } from 'react';
 
-// OctaneJS Signals defined directly inside component file
-export const globalCountSignal = createSignal(100);
-export const userStatusSignal = createSignal("Aktif");
-
-export function CounterDisplay() {
+export function CounterDisplay({
+  count = 100,
+  userStatus = "Aktif"
+}: {
+  count?: number;
+  userStatus?: string;
+}) {
   const [activeTab, setActiveTab] = useState<'state' | 'code'>('state');
-  const countRef = useRef<HTMLSpanElement>(null);
-  const statusRef = useRef<HTMLSpanElement>(null);
-  const dotRef = useRef<HTMLDivElement>(null);
-
-  useReactEffect(() => {
-    const disposeCount = createEffect(() => {
-      const val = get(globalCountSignal);
-      if (countRef.current) countRef.current.textContent = String(val);
-    }, [globalCountSignal]);
-
-    const disposeStatus = createEffect(() => {
-      const status = get(userStatusSignal);
-      if (statusRef.current) statusRef.current.textContent = status;
-      if (dotRef.current) {
-        if (status === 'Aktif') {
-          dotRef.current.className = 'h-2 w-2 rounded-full bg-pink-400 animate-pulse';
-        } else {
-          dotRef.current.className = 'h-2 w-2 rounded-full bg-slate-500';
-        }
-      }
-    }, [userStatusSignal]);
-
-    return () => {
-      if (typeof disposeCount === 'function') (disposeCount as () => void)();
-      if (typeof disposeStatus === 'function') (disposeStatus as () => void)();
-    };
-  }, []);
 
   return (
     <div className="w-full rounded-2xl border border-slate-800/80 bg-slate-950/90 backdrop-blur-2xl shadow-2xl shadow-pink-950/20 overflow-hidden font-mono text-xs">
@@ -72,7 +46,7 @@ export function CounterDisplay() {
 
         <div className="flex items-center gap-2 text-[10px] text-pink-400">
           <span className="h-1.5 w-1.5 rounded-full bg-pink-400 animate-pulse" />
-          <span>0x VDOM Overhead</span>
+          <span>Octane Engine Powered</span>
         </div>
       </div>
 
@@ -81,10 +55,10 @@ export function CounterDisplay() {
           <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between">
               <div className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3.5 py-1 text-[11px] text-slate-300 border border-slate-800">
-                <div ref={dotRef} className="h-2 w-2 rounded-full bg-pink-400 animate-pulse" />
+                <div className={`h-2 w-2 rounded-full ${userStatus === 'Aktif' ? 'bg-pink-400 animate-pulse' : 'bg-slate-500'}`} />
                 <span>Engine Status:</span>
-                <span ref={statusRef} className="font-bold text-pink-300 font-mono">
-                  Aktif
+                <span className="font-bold text-pink-300 font-mono">
+                  {userStatus}
                 </span>
               </div>
               <span className="text-[10px] text-slate-500">Node #01</span>
@@ -92,32 +66,26 @@ export function CounterDisplay() {
 
             <div className="flex flex-col items-start gap-1">
               <span className="text-[10px] uppercase text-slate-500 tracking-wider">
-                Live Signal Count
+                Live State Count
               </span>
-              <span
-                ref={countRef}
-                className="text-6xl sm:text-7xl font-black font-mono tracking-tighter text-white drop-shadow-[0_0_30px_rgba(236,72,153,0.3)] select-none"
-              >
-                100
+              <span className="text-6xl sm:text-7xl font-black font-mono tracking-tighter text-white drop-shadow-[0_0_30px_rgba(236,72,153,0.3)] select-none">
+                {count}
               </span>
             </div>
           </div>
         ) : (
           <pre className="text-slate-300 leading-relaxed text-[11px] overflow-x-auto p-2">
-            <span className="text-pink-400">import</span> &#123; createSignal, createEffect, get, set &#125; <span className="text-pink-400">from</span> <span className="text-sky-300">'octanejs'</span>;<br /><br />
-            <span className="text-slate-500">// Combined OctaneJS Signals</span><br />
-            <span className="text-pink-400">export const</span> globalCountSignal = <span className="text-purple-300">createSignal</span>(<span className="text-amber-400">100</span>);<br />
-            <span className="text-pink-400">export const</span> userStatusSignal = <span className="text-purple-300">createSignal</span>(<span className="text-sky-300">"Aktif"</span>);<br /><br />
-            <span className="text-slate-500">// Direct Node Mutation Effect</span><br />
-            <span className="text-purple-300">createEffect</span>(() =&gt; &#123;<br />
-            &nbsp;&nbsp;console.<span className="text-purple-300">log</span>(<span className="text-sky-300">'Count:'</span>, <span className="text-purple-300">get</span>(globalCountSignal));<br />
-            &#125;, [globalCountSignal]);
+            <span className="text-pink-400">import</span> &#123; OctaneCompat &#125; <span className="text-pink-400">from</span> <span className="text-sky-300">'octane/react'</span>;<br /><br />
+            <span className="text-slate-500">// Official Octane UI Framework Engine</span><br />
+            <span className="text-purple-300">&lt;OctaneCompat&gt;</span><br />
+            &nbsp;&nbsp;<span className="text-sky-300">&lt;CounterDisplay count=&#123;count&#125; /&gt;</span><br />
+            <span className="text-purple-300">&lt;/OctaneCompat&gt;</span>
           </pre>
         )}
 
         <div className="pt-4 border-t border-slate-900 flex items-center justify-between text-[10px] text-slate-500">
-          <span>OctaneJS Engine Primitive</span>
-          <span className="text-pink-400">Combined Component & Signals</span>
+          <span>Octane Engine Primitive</span>
+          <span className="text-pink-400">Official Octane UI Engine</span>
         </div>
       </div>
     </div>
