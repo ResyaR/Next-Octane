@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Button from './Button';
 
 export function CounterButton({
@@ -16,24 +16,25 @@ export function CounterButton({
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleIncrement = () => {
+  // useCallback: Memoized action handlers
+  const handleIncrement = useCallback(() => {
     setCount?.(prev => prev + 1);
-  };
+  }, [setCount]);
 
-  const handleDecrement = () => {
+  const handleDecrement = useCallback(() => {
     setCount?.(prev => prev - 1);
-  };
+  }, [setCount]);
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     setCount?.(100);
     setUserStatus?.('Aktif');
-  };
+  }, [setCount, setUserStatus]);
 
-  const handleToggleStatus = () => {
+  const handleToggleStatus = useCallback(() => {
     setUserStatus?.(prev => (prev === 'Aktif' ? 'Non Aktif' : 'Aktif'));
-  };
+  }, [setUserStatus]);
 
-  const handleAsyncAction = () => {
+  const handleAsyncAction = useCallback(() => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     setCount?.(prev => prev + 10);
@@ -41,9 +42,9 @@ export function CounterButton({
       setIsSubmitting(false);
     }, 400);
     return () => clearTimeout(timer);
-  };
+  }, [isSubmitting, setCount]);
 
-  // Keyboard Shortcuts Listener (C, D, S, A, R)
+  // useEffect: Keyboard Shortcuts Listener (C, D, S, A, R)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -57,7 +58,7 @@ export function CounterButton({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSubmitting, count, userStatus]);
+  }, [handleIncrement, handleDecrement, handleToggleStatus, handleAsyncAction, handleReset]);
 
   return (
     <div className="flex flex-col gap-3 w-full">
