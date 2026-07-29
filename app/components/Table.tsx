@@ -78,6 +78,8 @@ export interface typePropsTable {
   actionsSingle?: typeSingleActionTable[];
   actionsBulk?: typeBulkActionTable[];
   stateDataTable?: [typeDataTable, (action: any) => void];
+  data?: Array<Record<string, any>>;
+  selectedRows?: Array<Record<string, any>>;
   url?: string;
   onFailedLoad?: (resJson: any) => any;
   fmParams?: any;
@@ -96,25 +98,14 @@ export interface typePropsTable {
   onActionClick?: (actionLabel: string, row: Record<string, any>) => void;
 }
 
-/**
- * Enterprise Table Component for Octane / React Engine
- * Features 100% parity with original React Table:
- * 1. Automatic data fetching from URL (loadDataTable, useEffect, debounce)
- * 2. Sorting UI indicators (table-sorting-asc / desc / enabled)
- * 3. Client-side & Server-side Pagination controls
- * 4. Short Action Popup Menu (floating dropdown with index position)
- * 5. BulkAction Bar
- * 6. Confirm Dialog for Delete
- * 7. Automatic Tooltip on hover (onMouseEnter)
- * 8. Responsive Header & Column hiding
- * 9. Custom Element Row rendering (isValidElement, cloneElement, .x-action parsing)
- */
 export default function Table({
   prototypeTable,
   trProps,
   actionsSingle,
   actionsBulk,
   stateDataTable,
+  data = [],
+  selectedRows = [],
   url,
   onFailedLoad,
   fmParams,
@@ -128,6 +119,9 @@ export default function Table({
   noPagination,
   noTooltip,
   variant = 'striped',
+  onToggleSelectAll,
+  onToggleSelectRow,
+  onActionClick,
 }: typePropsTable) {
   const [internalDataTable, setInternalDataTable] = useState<typeDataTable>({});
   const [DataTable, setDataTable] = stateDataTable ?? [internalDataTable, setInternalDataTable];
@@ -151,10 +145,10 @@ export default function Table({
             if (onFailedLoad) onFailedLoad(resVal);
             setDataTable((prev: any) => ({ ...prev, statusCode: res.status }));
           } else {
-            let { data, paginate } = await res.json();
+            let { data: resData, paginate } = await res.json();
             if (!paginate) paginate = { page: 1, per_page: 10, total: 0, total_pages: 1 };
-            if (!data) data = [];
-            setDataTable((prev: any) => ({ ...prev, selectedRows: [], data: data, paginate, statusCode: res.status }));
+            if (!resData) resData = [];
+            setDataTable((prev: any) => ({ ...prev, selectedRows: [], data: resData, paginate, statusCode: res.status }));
           }
         })
         .catch(() => {
@@ -254,12 +248,15 @@ export default function Table({
     }))
     .filter((pt) => !pt.hide && pt.name);
 
+  const effectiveData = DataTable.data ?? data;
+  const effectiveSelected = DataTable.selectedRows ?? selectedRows;
+
   // 3. Client-side vs Server-side pagination slicing
   const perPage = fmParams?.values?.per_page ?? 50;
   const currentPage = fmParams?.values?.page ?? 1;
   const dataPaginateds = url || !fmParams?.values?.per_page
-    ? DataTable.data
-    : DataTable.data?.filter(
+    ? effectiveData
+    : effectiveData?.filter(
         (_, indexDR) => indexDR >= perPage * (currentPage - 1) && indexDR < perPage * currentPage
       );
 
@@ -290,7 +287,7 @@ export default function Table({
       className: 'flex items-center',
       children: [
         children,
-        DataTable.selectedRows?.length
+        effectiveSelected?.length
           ? createElement('span', {
               key: 'chk-box',
               className: 'h-7 w-7 shrink-0 flex items-center justify-center',
@@ -298,13 +295,16 @@ export default function Table({
                 type: 'checkbox',
                 checked: isSelected,
                 onChange: () => {
-                  setDataTable((prev: any) => {
-                    const newSelectedRows = (prev.selectedRows ?? []).filter(
-                      (rowSelected: any) => (isValidElement(rowSelected) ? rowSelected.key : rowSelected?.[primaryKey]) !== primaryValue
-                    );
-                    if (!isSelected) newSelectedRows.push(dataRow);
-                    return { ...prev, selectedRows: newSelectedRows };
-                  });
+                  if (onToggleSelectRow) onToggleSelectRow(dataRow);
+                  else {
+                    setDataTable((prev: any) => {
+                      const newSelectedRows = (prev?.selectedRows ?? []).filter(
+                        (rowSelected: any) => (isValidElement(rowSelected) ? rowSelected.key : rowSelected?.[primaryKey]) !== primaryValue
+                      );
+                      if (!isSelected) newSelectedRows.push(dataRow);
+                      return { ...prev, selectedRows: newSelectedRows };
+                    });
+                  }
                 }
               })
             })
@@ -378,14 +378,18 @@ export default function Table({
                       children: createElement('input', {
                         type: 'checkbox',
                         checked: Boolean(
-                          DataTable.selectedRows?.length &&
-                            DataTable.selectedRows?.length === dataPaginateds?.length
+                          effectiveSelected?.length &&
+                            effectiveSelected?.length === dataPaginateds?.length
                         ),
-                        onChange: (event: any) =>
-                          setDataTable((prev: any) => ({
-                            ...prev,
-                            selectedRows: event.target.checked ? dataPaginateds ?? [] : []
-                          }))
+                        onChange: (event: any) => {
+                          if (onToggleSelectAll) onToggleSelectAll(event.target.checked);
+                          else {
+                            setDataTable((prev: any) => ({
+                              ...prev,
+                              selectedRows: event.target.checked ? dataPaginateds ?? [] : []
+                            }));
+                          }
+                        }
                       })
                     })
                   : null,
@@ -425,7 +429,7 @@ export default function Table({
         rowNumber++;
         const primaryValue = dataRow?.[primaryKey];
         const isSelected =
-          (DataTable.selectedRows ?? []).findIndex(
+          (effectiveSelected ?? []).findIndex(
             (sr: any) => (isValidElement(sr) ? sr.key : sr[primaryKey]) === primaryValue
           ) >= 0;
 
@@ -549,7 +553,7 @@ export default function Table({
   }
 
   // 5. BulkAction Bar
-  if (DataTable.selectedRows?.length && actsBulk.length > 0) {
+  if (effectiveSelected?.length && actsBulk.length > 0) {
     containerChildren.push(
       createElement('div', {
         key: 'bulk-action-bar',
@@ -558,7 +562,7 @@ export default function Table({
           createElement('span', {
             key: 'bulk-info',
             className: 'text-pink-300 font-medium',
-            children: `${DataTable.selectedRows.length} baris data terpilih`
+            children: `${effectiveSelected.length} baris data terpilih`
           }),
           createElement('div', {
             key: 'bulk-btns',
@@ -566,7 +570,7 @@ export default function Table({
             children: actsBulk.map((act, idx) =>
               createElement('button', {
                 key: idx,
-                onClick: () => act.onClick?.(DataTable.selectedRows ?? []),
+                onClick: () => act.onClick?.(effectiveSelected ?? []),
                 className: 'px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs transition flex items-center gap-1.5',
                 children: [act.icon, act.label]
               })
@@ -619,7 +623,7 @@ export default function Table({
   // 3. Pagination Controls
   if (!noPagination && (DataTable.paginate || !noPerPage)) {
     const page = DataTable.paginate?.page ?? currentPage;
-    const totalPages = DataTable.paginate?.total_pages ?? Math.ceil((DataTable.data?.length || 1) / perPage);
+    const totalPages = DataTable.paginate?.total_pages ?? Math.ceil((effectiveData?.length || 1) / perPage);
 
     containerChildren.push(
       createElement('div', {
@@ -628,7 +632,7 @@ export default function Table({
         children: [
           createElement('span', {
             key: 'page-info',
-            children: `Halaman ${page} dari ${totalPages || 1} (${DataTable.paginate?.total ?? DataTable.data?.length ?? 0} data)`
+            children: `Halaman ${page} dari ${totalPages || 1} (${DataTable.paginate?.total ?? effectiveData?.length ?? 0} data)`
           }),
           createElement('div', {
             key: 'page-btns',
