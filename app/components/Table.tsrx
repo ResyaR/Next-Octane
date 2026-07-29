@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, createElement } from 'octane';
+import { useState, useEffect, useRef } from 'octane';
 
 export interface typeUtilityTable {
   noFilter?: boolean;
@@ -51,7 +51,7 @@ export interface typeSingleActionTable {
   href?: string | ((dataRow: any) => string);
   icon?: any;
   label?: (string & {}) | 'pilih' | 'hapus' | 'edit' | 'detail';
-  className?: string;
+  class?: string;
   hide?: boolean | ((dataRow: any) => boolean);
 }
 
@@ -60,7 +60,7 @@ export interface typeBulkActionTable {
   href?: string | ((dataRows: any[]) => string);
   icon?: any;
   label?: (string & {}) | 'hapus';
-  className?: string;
+  class?: string;
   hide?: boolean;
 }
 
@@ -76,9 +76,9 @@ export interface typePropsTable {
   onFailedLoad?: (resJson: any) => any;
   fmParams?: any;
   primaryKey?: string;
-  className?: string;
-  classNameActionSingle?: string;
-  classNameActionBulk?: string;
+  class?: string;
+  classActionSingle?: string;
+  classActionBulk?: string;
   onDelete?: (onSuccess: (noReload?: boolean) => any) => any;
   noHeader?: boolean;
   noPerPage?: boolean;
@@ -90,69 +90,62 @@ export interface typePropsTable {
   onActionClick?: (actionLabel: string, row: Record<string, any>) => void;
 }
 
-/**
- * Converts React Element objects ({ $$typeof, type, props }) into Native Octane Element Descriptors
- * preventing "Objects are not valid as an Octane child" error when React JSX is passed into Octane Islands.
- */
-function renderOctaneChild(child: any): any {
-  if (child === null || child === undefined || typeof child === 'boolean' || typeof child === 'number' || typeof child === 'string') {
-    return child;
+function resolvePrototype({ td, th, ...pt }: any): any {
+  if (pt.name === '#actions') {
+    return {
+      utility: { noFilter: true, noSorting: true },
+      th: { class: 'max-sm:hidden w-0 py-0', ...(th ?? {}) },
+      td: { class: 'max-sm:hidden w-0 py-0', ...(td ?? {}) },
+      ...pt
+    };
   }
-  if (Array.isArray(child)) {
-    return child.map(renderOctaneChild);
+  if (pt.name === '#numRow') {
+    return {
+      ...pt,
+      label: 'No.',
+      utility: { noFilter: true, noSorting: true },
+      th: { class: 'w-10 pr-1', ...(th ?? {}) },
+      td: { class: 'w-10 pr-1 py-0', ...(td ?? {}) },
+      render: (_: any, no?: number) => `#${no ?? 1}`
+    };
   }
-  if (typeof child === 'object' && (child.$$typeof || child.type)) {
-    const { children, ...restProps } = child.props || {};
-    let processedChildren = children;
-    if (Array.isArray(children)) {
-      processedChildren = children.map(renderOctaneChild);
-    } else if (children && typeof children === 'object') {
-      processedChildren = renderOctaneChild(children);
-    }
-    return createElement(child.type || 'div', { ...restProps, children: processedChildren });
-  }
-  return child;
+  return { td, th, ...pt };
 }
 
-/**
- * Native Octane Engine Table Component (.tsrx)
- * - Extension: .tsrx (Compiled by @octanejs/rspack-plugin/loader)
- * - Hooks: Native Octane Hooks (useState, useEffect, useRef from 'octane')
- * - Syntax: Pure JSX optimized by Octane Compiler with React child bridge
- */
-export default function Table({
+export default function Table(&{
   prototypeTable,
   trProps,
   actionsSingle,
   actionsBulk,
   stateDataTable,
-  data = [],
-  selectedRows = [],
+  data,
+  selectedRows,
   url,
   onFailedLoad,
   fmParams,
-  primaryKey = "id",
-  className,
+  primaryKey,
+  class: tableClass,
+  classActionSingle,
+  classActionBulk,
   onDelete,
-  classNameActionSingle,
-  classNameActionBulk,
   noHeader,
   noPerPage,
   noPagination,
   noTooltip,
-  variant = 'striped',
+  variant,
   onToggleSelectAll,
   onToggleSelectRow,
   onActionClick,
-}: typePropsTable) {
+}: typePropsTable) @{
+  const _data        = data ?? [];
+  const _selected    = selectedRows ?? [];
+  const _variant     = variant ?? 'striped';
+  const _primaryKey  = primaryKey ?? 'id';
   const [internalDataTable, setInternalDataTable] = useState<typeDataTable>({});
   const [DataTable, setDataTable] = stateDataTable ?? [internalDataTable, setInternalDataTable];
 
   const [ShortAction, setShortAction] = useState<{ x: number; y: number; indexItem: number; show: boolean }>({
-    y: 0,
-    x: 0,
-    indexItem: -1,
-    show: false
+    y: 0, x: 0, indexItem: -1, show: false
   });
 
   const refShortAction = useRef<HTMLDivElement>(null);
@@ -188,7 +181,7 @@ export default function Table({
       });
     } else if (url) {
       const ids = DataTable.confirmDeletedRows
-        ?.map((sr: any) => (typeof sr === 'object' && sr.key ? sr.key : sr[primaryKey]))
+        ?.map((sr: any) => (typeof sr === 'object' && sr.key ? sr.key : sr[_primaryKey]))
         ?.filter(Boolean)
         ?.join(',');
 
@@ -210,15 +203,15 @@ export default function Table({
   useEffect(() => {
     const timeout = setTimeout(loadDataTable, 300);
     return () => clearTimeout(timeout);
-  }, [url, fmParams?.values]);
+  });
 
-  const defaultActionIcon = (label?: string) => {
-    if (label === 'pilih') return <span className="text-emerald-400 font-bold">✓</span>;
-    if (label === 'hapus') return <span className="text-rose-400 font-bold">✕</span>;
-    if (label === 'edit') return <span className="text-sky-400 font-bold">✎</span>;
-    if (label === 'detail') return <span className="text-amber-400 font-bold">ℹ</span>;
-    return undefined;
-  };
+  function defaultActionIcon(label?: string): any {
+    if (label === 'hapus') return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5"><path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c-.84 0-1.673.025-2.5.075V3.75c0-.69.56-1.25 1.25-1.25h2.5c.69 0 1.25.56 1.25 1.25v.325C11.673 4.025 10.84 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd"/></svg>;
+    if (label === 'edit')  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5"><path d="M5.433 13.917l1.262-3.155A4 4 0 017.58 9.42l6.92-6.918a2.121 2.121 0 013 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 01-.65-.65z"/><path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0010 3H4.75A2.75 2.75 0 002 5.75v9.5A2.75 2.75 0 004.75 18h9.5A2.75 2.75 0 0017 15.25V10a.75.75 0 00-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5z"/></svg>;
+    if (label === 'detail') return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd"/></svg>;
+    if (label === 'pilih') return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>;
+    return null;
+  }
 
   const actsSingle = actionsSingle?.map((act) => ({
     icon: defaultActionIcon(act.label),
@@ -233,51 +226,31 @@ export default function Table({
   const canBulk = actsBulk.length > 0;
 
   const prototypes = prototypeTable
-    .map(({ td, th, ...pt }) => ({
-      ...(pt.name === '#actions'
-        ? {
-            utility: { noFilter: true, noSorting: true },
-            th: { className: 'max-sm:hidden w-0 py-0', ...(th ?? {}) },
-            td: { className: 'max-sm:hidden w-0 py-0', ...(td ?? {}) }
-          }
-        : pt.name === '#numRow'
-        ? {
-            label: 'No.',
-            utility: { noFilter: true, noSorting: true },
-            th: { className: 'max-sm:hidden pr-1 w-0', ...(th ?? {}) },
-            td: { className: 'max-sm:hidden pr-1 py-0', ...(td ?? {}) },
-            render: (_: any, no?: number) => <span className="text-slate-400 text-xs">#{no ?? 1}</span>
-          }
-        : { td, th }),
-      ...pt
-    }))
-    .filter((pt) => !pt.hide && pt.name);
+    .map(resolvePrototype)
+    .filter((pt: any) => !pt.hide && pt.name);
 
-  const effectiveData = DataTable.data ?? data;
-  const effectiveSelected = DataTable.selectedRows ?? selectedRows;
+  const effectiveData     = DataTable.data ?? _data;
+  const effectiveSelected = DataTable.selectedRows ?? _selected;
 
-  const perPage = fmParams?.values?.per_page ?? 50;
-  const currentPage = fmParams?.values?.page ?? 1;
+  const perPage      = fmParams?.values?.per_page ?? 50;
+  const currentPage  = fmParams?.values?.page ?? 1;
   const dataPaginateds = url || !fmParams?.values?.per_page
     ? effectiveData
     : effectiveData?.filter(
-        (_, indexDR) => indexDR >= perPage * (currentPage - 1) && indexDR < perPage * currentPage
+        (_, i) => i >= perPage * (currentPage - 1) && i < perPage * currentPage
       );
 
   let rowNumber = 0;
 
   const isAllSelected = Boolean(effectiveData?.length && effectiveSelected?.length === effectiveData?.length);
-
   const activeRow = ShortAction.show && ShortAction.indexItem >= 0 ? dataPaginateds?.[ShortAction.indexItem] : null;
 
   const evaluatedSingleActions = actsSingle
     .map(({ href, onClick, hide, ...act }) => {
-      const isHidden = typeof hide === 'function' ? hide(activeRow) : hide;
-      const resolvedHref = typeof href === 'function' ? (activeRow ? href(activeRow) : undefined) : href;
+      const isHidden      = typeof hide === 'function' ? hide(activeRow) : hide;
+      const resolvedHref  = typeof href === 'function' ? (activeRow ? href(activeRow) : undefined) : href;
       return {
-        ...act,
-        hide: isHidden,
-        href: resolvedHref,
+        ...act, hide: isHidden, href: resolvedHref,
         onClick: () => {
           if (onClick) onClick(activeRow);
           else if (act.label === 'pilih') setDataTable((prev: any) => ({ ...prev, selectedRows: activeRow ? [activeRow] : [] }));
@@ -287,291 +260,263 @@ export default function Table({
     })
     .filter((act) => !act.hide);
 
-  return (
-    <div className={`w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 font-sans text-xs shadow-2xl ${className ?? ''}`}>
-      <table className={`w-full text-left border-collapse table-${variant}`}>
-        {!noHeader && (
-          <thead className="bg-slate-900/90 text-slate-400 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-800">
-            <tr>
-              {prototypes?.map((col, indexCol) => {
-                const sortingVal = fmParams?.values?.sortings?.[0];
-                const isCurrentCol = sortingVal?.replace(/^-/, '') === col.name;
-                const isDesc = sortingVal?.startsWith?.('-');
+  <div class={`w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 font-sans text-xs shadow-2xl ${tableClass ?? ''}`}>
+    <table class={`w-full text-left border-collapse table-${_variant}`}>
 
-                const sortClass = isCurrentCol
-                  ? isDesc
-                    ? 'table-sorting-desc text-pink-400 font-bold'
-                    : 'table-sorting-asc text-sky-400 font-bold'
-                  : !col?.utility?.noSorting
-                  ? 'table-sorting-enabled hover:text-slate-200 cursor-pointer'
-                  : '';
+      @if (!noHeader) {
+        <thead class="bg-slate-900/90 text-slate-400 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-800">
+          <tr>
+            @for (const col of prototypes; index indexCol; key col.name) {
+              const sortingVal   = fmParams?.values?.sortings?.[0];
+              const isCurrentCol = sortingVal?.replace(/^-/, '') === col.name;
+              const isDesc       = sortingVal?.startsWith?.('-');
+              const sortClass    = isCurrentCol
+                ? (isDesc ? 'table-sorting-desc text-pink-400 font-bold' : 'table-sorting-asc text-sky-400 font-bold')
+                : (!col?.utility?.noSorting ? 'table-sorting-enabled hover:text-slate-200 cursor-pointer' : '');
 
-                return (
-                  <th
-                    key={col.name || indexCol}
-                    className={`px-4 py-3 font-semibold text-slate-300 select-none ${sortClass} ${col.th?.className ?? ''}`}
-                    onClick={(e: any) => {
-                      col.th?.onClick?.(e);
-                      if (col?.utility?.noSorting || !fmParams?.setValues) return;
-                      fmParams.setValues((prev: any) => {
-                        let sortings = [...(prev?.sortings ?? [])];
-                        if (isCurrentCol) {
-                          if (isDesc) sortings[0] = col.name;
-                          else if (sortings[0]) sortings = [];
-                        } else sortings[0] = `-${col.name}`;
-                        return { ...prev, sortings };
-                      });
-                    }}
-                  >
-                    {col.name === '#actions' && canBulk && (
-                      <span className="w-7 shrink-0 flex justify-center items-center mr-2 inline-flex">
-                        <input
-                          type="checkbox"
-                          checked={isAllSelected}
-                          onChange={(event: any) => {
-                            if (onToggleSelectAll) onToggleSelectAll(event.target.checked);
-                            else {
-                              setDataTable((prev: any) => ({
-                                ...prev,
-                                selectedRows: event.target.checked ? dataPaginateds ?? [] : []
-                              }));
-                            }
-                          }}
-                        />
-                      </span>
-                    )}
-                    {renderOctaneChild(col.label)}
-                    {isCurrentCol ? (isDesc ? ' ↓' : ' ↑') : null}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-        )}
-        <tbody className="divide-y divide-slate-800/80 text-slate-300">
-          {(!DataTable?.statusCode || DataTable?.statusCode === 200) && dataPaginateds?.length ? (
-            dataPaginateds?.map((dataRow: any, indexDataRow: number) => {
-              rowNumber++;
-              const primaryValue = dataRow?.[primaryKey];
-              const isSelected = (effectiveSelected ?? []).some(
-                (sr: any) => (sr?.[primaryKey] ?? sr?.id) === primaryValue
-              );
-
-              return (
-                <tr
-                  key={primaryValue || indexDataRow}
-                  {...(trProps ?? {})}
-                  onClick={(e: any) => trProps?.onClick?.(e, dataRow)}
-                  className={`transition hover:bg-slate-900/70 ${
-                    isSelected || (ShortAction?.show && ShortAction?.indexItem === indexDataRow)
-                      ? 'bg-pink-500/10 border-l-2 border-l-pink-500'
-                      : indexDataRow % 2 === 1
-                      ? 'bg-slate-900/30'
-                      : 'bg-transparent'
-                  } ${trProps?.className ?? ''}`}
-                >
-                  {prototypes?.map((col, indexCol) => (
-                    <td
-                      key={col.name || indexCol}
-                      {...(col.td ?? {})}
-                      className={`px-4 py-3 ${col.td?.className ?? ''}`}
-                      title={col.td?.title ?? (col.name === '#actions' ? '#actions' : undefined)}
-                      onMouseEnter={(e: any) => {
-                        col.td?.onMouseEnter?.(e);
-                        if (!noTooltip && !e.target.title) e.target.title = e.currentTarget.innerText;
+              <th
+                class={`px-4 py-3 font-semibold text-slate-300 select-none ${sortClass} ${col.th?.class ?? ''}`}
+                onClick={(e: any) => {
+                  col.th?.onClick?.(e);
+                  if (col?.utility?.noSorting || !fmParams?.setValues) return;
+                  fmParams.setValues((prev: any) => {
+                    let sortings = [...(prev?.sortings ?? [])];
+                    if (isCurrentCol) {
+                      if (isDesc) sortings[0] = col.name;
+                      else if (sortings[0]) sortings = [];
+                    } else sortings[0] = `-${col.name}`;
+                    return { ...prev, sortings };
+                  });
+                }}
+              >
+                @if (col.name === '#actions' && canBulk) {
+                  <span class="w-7 shrink-0 flex justify-center items-center mr-2 inline-flex">
+                    <input
+                      type="checkbox"
+                      checked={isAllSelected}
+                      onChange={(event: any) => {
+                        if (onToggleSelectAll) onToggleSelectAll(event.target.checked);
+                        else setDataTable((prev: any) => ({
+                          ...prev,
+                          selectedRows: event.target.checked ? dataPaginateds ?? [] : []
+                        }));
                       }}
-                    >
-                      {col.name === '#actions' ? (
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            onChange={() => {
-                              if (onToggleSelectRow) onToggleSelectRow(dataRow);
-                              else {
-                                setDataTable((prev: any) => {
-                                  const newSelectedRows = (prev?.selectedRows ?? []).filter(
-                                    (rowSelected: any) => rowSelected?.[primaryKey] !== primaryValue
-                                  );
-                                  if (!isSelected) newSelectedRows.push(dataRow);
-                                  return { ...prev, selectedRows: newSelectedRows };
-                                });
-                              }
-                            }}
-                          />
-                          {actsSingle?.length ? (
-                            actsSingle.map((act, actIdx) => (
-                              <button
-                                key={actIdx}
-                                onClick={() => {
-                                  if (act.onClick) act.onClick(dataRow);
-                                  else if (onActionClick) onActionClick(act.label || 'action', dataRow);
-                                }}
-                                className={`px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 transition ${
-                                  act.label === 'hapus'
-                                    ? 'text-rose-300 hover:border-rose-500'
-                                    : act.label === 'edit'
-                                    ? 'text-emerald-300 hover:border-emerald-500'
-                                    : act.label === 'detail'
-                                    ? 'text-amber-300 hover:border-amber-500'
-                                    : 'text-sky-300 hover:border-sky-500'
-                                } ${act.className ?? ''}`}
-                              >
-                                {act.icon && <span className="mr-1">{renderOctaneChild(act.icon)}</span>}
-                                {act.label}
-                              </button>
-                            ))
-                          ) : col.render ? (
-                            renderOctaneChild(col.render(dataRow, indexDataRow + 1))
-                          ) : null}
-                          <span
-                            className="h-7 w-7 shrink-0 flex items-center justify-center rounded-full cursor-pointer hover:bg-slate-800 text-slate-400 hover:text-white transition ml-1"
-                            onClick={(event: any) => {
-                              const btnElement = event.currentTarget;
-                              if (!btnElement) return;
-                              const rect = btnElement.getBoundingClientRect();
-                              setShortAction({
-                                x: rect.left,
-                                y: rect.top + rect.height,
-                                show: !(ShortAction.show && ShortAction.indexItem === indexDataRow),
-                                indexItem: indexDataRow
-                              });
-                            }}
-                          >
-                            ⋮
-                          </span>
-                        </div>
-                      ) : col.render ? (
-                        renderOctaneChild(col.render(dataRow, indexDataRow + 1))
-                      ) : (
-                        <span>{dataRow[col?.name]}</span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })
-          ) : (
-            <tr className="empty-row col-span-full">
-              <td colSpan={(prototypes?.length ?? 0) + 1} className="text-center text-slate-500 py-12">
-                {DataTable?.statusCode === 202 ? (
-                  <div className="flex items-center justify-center gap-2 text-pink-400">
-                    <span className="h-4 w-4 rounded-full border-2 border-pink-400 border-t-transparent animate-spin" />
-                    <span>Memuat data Octane Engine...</span>
-                  </div>
-                ) : !DataTable?.statusCode || DataTable?.statusCode === 200 ? (
-                  'Data Kosong'
-                ) : (
-                  <div className="flex flex-col items-center gap-3">
-                    <span className="text-sm text-rose-400">Terjadi kesalahan saat memuat data</span>
-                    <button
-                      onClick={loadDataTable}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5"
-                    >
-                      Muat Ulang
-                    </button>
-                  </div>
-                )}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+                    />
+                  </span>
+                }
+                {col.label}
+                {isCurrentCol ? (isDesc ? ' ↓' : ' ↑') : null}
+              </th>
+            }
+          </tr>
+        </thead>
+      }
 
-      {/* 4. Short Action Popup Menu (floating dropdown with index position) */}
-      {ShortAction.show && evaluatedSingleActions.length > 0 && (
-        <div
-          ref={refShortAction}
-          className={`fixed z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1 text-xs text-slate-200 ${classNameActionSingle ?? ''}`}
-          style={{ top: `${ShortAction.y}px`, left: `${ShortAction.x - 120}px` }}
-        >
-          {evaluatedSingleActions.map((act, idx) => (
-            <button
-              key={idx}
-              onClick={() => {
-                act.onClick();
-                setShortAction((prev) => ({ ...prev, show: false }));
-              }}
-              className="w-full px-4 py-2 text-left hover:bg-slate-800 flex items-center gap-2 text-slate-300 hover:text-white transition"
+      <tbody class="divide-y divide-slate-800/80 text-slate-300">
+        @if ((!DataTable?.statusCode || DataTable?.statusCode === 200) && dataPaginateds?.length) {
+          @for (const dataRow of dataPaginateds; index indexDataRow; key indexDataRow) {
+            const primaryValue = dataRow?.[_primaryKey];
+            const isSelected   = (effectiveSelected ?? []).some(
+              (sr: any) => (sr?.[_primaryKey] ?? sr?.id) === primaryValue
+            );
+            const rowClass = isSelected || (ShortAction?.show && ShortAction?.indexItem === indexDataRow)
+              ? 'bg-pink-500/10 border-l-2 border-l-pink-500'
+              : indexDataRow % 2 === 1 ? 'bg-slate-900/30' : 'bg-transparent';
+
+            <tr
+              {...(trProps ?? {})}
+              onClick={(e: any) => trProps?.onClick?.(e, dataRow)}
+              class={`transition hover:bg-slate-900/70 ${rowClass} ${trProps?.class ?? ''}`}
             >
-              {renderOctaneChild(act.icon)}
+              @for (const col of prototypes; index indexCol; key col.name ?? indexCol) {
+                <td
+                  {...(col.td ?? {})}
+                  class={`px-4 py-3 ${col.td?.class ?? ''}`}
+                  title={col.td?.title ?? (col.name === '#actions' ? '#actions' : undefined)}
+                  onMouseEnter={(e: any) => {
+                    col.td?.onMouseEnter?.(e);
+                    if (!noTooltip && !e.target.title) e.target.title = e.currentTarget.innerText;
+                  }}
+                >
+                  @if (col.name === '#numRow') {
+                    <span class="text-slate-400 text-xs">{`#${indexDataRow + 1}`}</span>
+                  } @else if (col.name === '#actions') {
+                    <div class="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => {
+                          if (onToggleSelectRow) onToggleSelectRow(dataRow);
+                          else {
+                            setDataTable((prev: any) => {
+                              const next = (prev?.selectedRows ?? []).filter(
+                                (r: any) => r?.[_primaryKey] !== primaryValue
+                              );
+                              if (!isSelected) next.push(dataRow);
+                              return { ...prev, selectedRows: next };
+                            });
+                          }
+                        }}
+                      />
+                      @if (actsSingle?.length) {
+                        @for (const act of actsSingle; index actIdx; key actIdx) {
+                          const actClass = act.label === 'hapus' ? 'text-rose-300 hover:border-rose-500'
+                            : act.label === 'edit'   ? 'text-emerald-300 hover:border-emerald-500'
+                            : act.label === 'detail' ? 'text-amber-300 hover:border-amber-500'
+                            : 'text-sky-300 hover:border-sky-500';
+
+                          <button
+                            onClick={() => {
+                              if (act.onClick) act.onClick(dataRow);
+                              else if (onActionClick) onActionClick(act.label || 'action', dataRow);
+                            }}
+                            class={`px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 transition ${actClass} ${act.class ?? ''}`}
+                          >
+                            @if (act.icon) { <span class="mr-1">{act.icon}</span> }
+                            {act.label}
+                          </button>
+                        }
+                      }
+                      <span
+                        class="h-7 w-7 shrink-0 flex items-center justify-center rounded-full cursor-pointer hover:bg-slate-800 text-slate-400 hover:text-white transition ml-1"
+                        onClick={(event: any) => {
+                          const btn = event.currentTarget;
+                          if (!btn) return;
+                          const rect = btn.getBoundingClientRect();
+                          setShortAction({
+                            x: rect.left,
+                            y: rect.top + rect.height,
+                            show: !(ShortAction.show && ShortAction.indexItem === indexDataRow),
+                            indexItem: indexDataRow
+                          });
+                        }}
+                      >
+                        ⋮
+                      </span>
+                    </div>
+                  } @else if (col.render) {
+                    {col.render(dataRow, indexDataRow + 1)}
+                  } @else {
+                    <span>{dataRow[col?.name]}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        } @else {
+          <tr class="empty-row col-span-full">
+            <td colSpan={(prototypes?.length ?? 0) + 1} class="text-center text-slate-500 py-12">
+              @if (DataTable?.statusCode === 202) {
+                <div class="flex items-center justify-center gap-2 text-pink-400">
+                  <span class="h-4 w-4 rounded-full border-2 border-pink-400 border-t-transparent animate-spin" />
+                  <span>Memuat data Octane Engine...</span>
+                </div>
+              } @else if (!DataTable?.statusCode || DataTable?.statusCode === 200) {
+                <span>Data Kosong</span>
+              } @else {
+                <div class="flex flex-col items-center gap-3">
+                  <span class="text-sm text-rose-400">Terjadi kesalahan saat memuat data</span>
+                  <button
+                    onClick={loadDataTable}
+                    class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5"
+                  >
+                    Muat Ulang
+                  </button>
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (ShortAction.show && evaluatedSingleActions.length > 0) {
+      <div
+        ref={refShortAction}
+        class={`fixed z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1 text-xs text-slate-200 ${classActionSingle ?? ''}`}
+        style={{ top: `${ShortAction.y}px`, left: `${ShortAction.x - 120}px` }}
+      >
+        @for (const act of evaluatedSingleActions; index idx; key idx) {
+          <button
+            onClick={() => {
+              act.onClick();
+              setShortAction((prev: any) => ({ ...prev, show: false }));
+            }}
+            class="w-full px-4 py-2 text-left hover:bg-slate-800 flex items-center gap-2 text-slate-300 hover:text-white transition"
+          >
+            {act.icon}
+            <span>{act.label}</span>
+          </button>
+        }
+      </div>
+    }
+
+    @if (effectiveSelected?.length && actsBulk.length > 0) {
+      <div class={`flex items-center justify-between px-4 py-2.5 bg-pink-500/10 border-t border-pink-500/30 text-xs ${classActionBulk ?? ''}`}>
+        <span class="text-pink-300 font-medium">
+          {effectiveSelected.length} baris data terpilih
+        </span>
+        <div class="flex items-center gap-2">
+          @for (const act of actsBulk; index idx; key idx) {
+            <button
+              onClick={() => act.onClick?.(effectiveSelected ?? [])}
+              class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs transition flex items-center gap-1.5"
+            >
+              {act.icon}
               <span>{act.label}</span>
             </button>
-          ))}
+          }
         </div>
-      )}
+      </div>
+    }
 
-      {/* 5. BulkAction Bar */}
-      {effectiveSelected?.length && actsBulk.length > 0 && (
-        <div className={`flex items-center justify-between px-4 py-2.5 bg-pink-500/10 border-t border-pink-500/30 text-xs ${classNameActionBulk ?? ''}`}>
-          <span className="text-pink-300 font-medium">
-            {effectiveSelected.length} baris data terpilih
-          </span>
-          <div className="flex items-center gap-2">
-            {actsBulk.map((act, idx) => (
-              <button
-                key={idx}
-                onClick={() => act.onClick?.(effectiveSelected ?? [])}
-                className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs transition flex items-center gap-1.5"
-              >
-                {renderOctaneChild(act.icon)}
-                <span>{act.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 6. Confirm Dialog Delete */}
-      {DataTable.confirmDeletedRows?.length && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4">
-            <h4 className="text-sm font-semibold text-white">Konfirmasi Hapus Data</h4>
-            <p className="text-xs text-slate-300">
-              {DataTable.confirmDeletedRows.length} baris data terpilih akan dihapus. Apakah Anda yakin ingin melakukan hal ini?
-            </p>
-            <div className="flex justify-end gap-2 mt-2">
-              <button
-                onClick={() => setDataTable((prev: any) => ({ ...(prev ?? {}), confirmDeletedRows: [] }))}
-                className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition"
-              >
-                Batal
-              </button>
-              <button
-                onClick={handleDelete}
-                className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs transition"
-              >
-                Ya, Hapus
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 3. Pagination Controls */}
-      {!noPagination && (DataTable.paginate || !noPerPage) && (
-        <div className="px-4 py-2.5 bg-slate-900/60 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
-          <span>
-            Halaman {currentPage} dari {Math.ceil((effectiveData?.length || 1) / perPage)} ({effectiveData?.length ?? 0} data)
-          </span>
-          <div className="flex items-center gap-1.5">
+    @if (DataTable.confirmDeletedRows?.length) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4">
+          <h4 class="text-sm font-semibold text-white">Konfirmasi Hapus Data</h4>
+          <p class="text-xs text-slate-300">
+            {DataTable.confirmDeletedRows.length} baris data terpilih akan dihapus. Apakah Anda yakin ingin melakukan hal ini?
+          </p>
+          <div class="flex justify-end gap-2 mt-2">
             <button
-              disabled={currentPage <= 1}
-              onClick={() => fmParams?.setValues?.((prev: any) => ({ ...prev, page: Math.max(1, currentPage - 1) }))}
-              className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 transition text-[11px]"
+              onClick={() => setDataTable((prev: any) => ({ ...(prev ?? {}), confirmDeletedRows: [] }))}
+              class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition"
             >
-              ‹ Sebelum
+              Batal
             </button>
             <button
-              disabled={currentPage >= Math.ceil((effectiveData?.length || 1) / perPage)}
-              onClick={() => fmParams?.setValues?.((prev: any) => ({ ...prev, page: currentPage + 1 }))}
-              className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 transition text-[11px]"
+              onClick={handleDelete}
+              class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs transition"
             >
-              Sesudah ›
+              Ya, Hapus
             </button>
           </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    }
+
+    @if (!noPagination && (DataTable.paginate || !noPerPage)) {
+      <div class="px-4 py-2.5 bg-slate-900/60 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+        <span>
+          Halaman {currentPage} dari {Math.ceil((effectiveData?.length || 1) / perPage)} ({effectiveData?.length ?? 0} data)
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button
+            disabled={currentPage <= 1}
+            onClick={() => fmParams?.setValues?.((prev: any) => ({ ...prev, page: Math.max(1, currentPage - 1) }))}
+            class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 transition text-[11px]"
+          >
+            ‹ Sebelum
+          </button>
+          <button
+            disabled={currentPage >= Math.ceil((effectiveData?.length || 1) / perPage)}
+            onClick={() => fmParams?.setValues?.((prev: any) => ({ ...prev, page: currentPage + 1 }))}
+            class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-300 transition text-[11px]"
+          >
+            Sesudah ›
+          </button>
+        </div>
+      </div>
+    }
+  </div>
 }

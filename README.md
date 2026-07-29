@@ -2,30 +2,36 @@
 
 > High-Performance, Next-Gen UI Application Template for Next.js 16 (Turbopack) & Octane Engine.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.12-black?style=flat-square&logo=next.js)](https://nextjs.org/) [![Turbopack](https://img.shields.io/badge/Engine-Turbopack-blueviolet?style=flat-square)](https://nextjs.org/docs/app/api-reference/turbopack) [![Octane](https://img.shields.io/badge/UI_Engine-Octane-ff007f?style=flat-square)](https://github.com/octanejs/octane) [![Runtime](https://img.shields.io/badge/Runtime-Bun-fbf0df?style=flat-square&logo=bun)](https://bun.sh) [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16.2.12-black?style=flat-square&logo=next.js)](https://nextjs.org/) [![Turbopack](https://img.shields.io/badge/Engine-Turbopack-blueviolet?style=flat-square)](https://nextjs.org/docs/app/api-reference/turbopack) [![Octane](https://img.shields.io/badge/UI_Engine-Octane-ff007f?style=flat-square)](https://github.com/octanejs/octane) [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 ---
 
 ## 📌 Overview
 
-**`next-octane`** is an enterprise-ready starter architecture combining the server-side capabilities and routing of **Next.js 16 (App Router)** with the high-performance UI framework engine of **Octane** (the successor to Inferno JS created by Dominic Gannaway).
+**`next-octane`** is a starter architecture combining the server-side capabilities of **Next.js 16 (App Router)** with **Octane** (successor to Inferno JS by Dominic Gannaway) and **TSRX** (TypeScript Render Extensions) — using native TSRX syntax for all UI components.
+
+All UI components are written in `.tsrx` using native TSRX idioms: `@{}` statement containers, `@if`/`@for` directives, `class=`, lazy destructuring, and automatic dependency inference — compiled via `@octanejs/rspack-plugin/loader`.
 
 ---
 
-## 🚀 Key Architectural Advantages
+## 🚀 Key Features
 
-- **⚡ High-Performance UI Engine**: Built on the official `octane` UI engine (`npm i octane`).
-- **🛡️ Full Next.js 16 & Turbopack SSR Compatibility**: Integrates cleanly using `<OctaneCompat>` from `octane/react`.
-- **⌨️ Keyboard-Driven Controls**: Native event handlers bound to tactile keyboard shortcuts (<kbd>C</kbd>, <kbd>D</kbd>, <kbd>S</kbd>, <kbd>A</kbd>, <kbd>R</kbd>).
-- **🧩 Enterprise Component Suite**: Includes a type-safe `Button` component supporting loading states, links, and design variants.
+- **⚡ Octane Engine**: High-performance UI runtime with automatic dependency inference — no manual dependency arrays needed.
+- **🧩 Native TSRX Syntax**: All components use `@{}`, `@if`/`@for`, `class=`, and `&{}` lazy destructuring.
+- **🛡️ Next.js 16 Turbopack**: Full SSR compatibility via `<OctaneCompat>` from `octane/react`.
+- **⌨️ Keyboard-Driven Controls**: Native event handlers bound to tactile shortcuts (<kbd>C</kbd>, <kbd>D</kbd>, <kbd>S</kbd>, <kbd>A</kbd>, <kbd>R</kbd>).
+- **🗂️ Enterprise Table Component**: Full-featured data table with sorting, filtering, bulk actions, pagination, and row selection.
 
 ---
 
-## 💻 Quick Start Guide
+## 💻 Quick Start
 
 ### Prerequisites
 
-Ensure you have **[Bun](https://bun.sh/)** installed on your system.
+```bash
+# Ensure Bun is installed
+bun --version
+```
 
 ### 1. Installation
 
@@ -48,24 +54,75 @@ bun start
 
 ---
 
+## 🛠️ VS Code Setup
+
+Before editing `.tsrx` files, install these VS Code extensions:
+
+1. **TSRX for VS Code** — Search `Ripple-TS.ripple-ts-vscode-plugin` in Extensions panel (Ctrl+Shift+X) or install from [marketplace](https://marketplace.visualstudio.com/items?itemName=Ripple-TS.ripple-ts-vscode-plugin)
+
+   This enables syntax highlighting for `@{}`, `@if`/`@for` directives, diagnostics, go-to-definition, and autocomplete for `.tsrx` files.
+
+2. **Prettier** — For format-on-save support inside `.tsrx` files (optional but recommended).
+
+After installing, the `.tsrx` files will have full syntax highlighting and editor support. Without this extension, `.tsrx` files will appear greyed out.
+
+---
+
 ## 📁 Repository Structure
 
 ```text
 next-octane/
 ├── app/
 │   ├── components/
-│   │   ├── Button.tsx          # Type-safe Button component
-│   │   ├── CounterDisplay.tsx  # Octane Live State Display Node
-│   │   ├── CounterButton.tsx   # Action mutator controls & keyboard shortcut listeners
-│   │   └── CounterSection.tsx # OctaneCompat wrapper section
-│   ├── globals.css             # Base CSS tokens & glassmorphism styling
-│   ├── layout.tsx              # Root HTML layout & next-octane metadata
-│   └── page.tsx                # Main application page
-├── public/
-│   └── hero-banner.jpg         # Hero visual asset
-├── next.config.ts              # Next.js 16 configuration (Turbopack + Octane)
-├── package.json                # Project manifest & Bun scripts
-└── README.md                   # Technical documentation
+│   │   ├── Button.tsrx           # Enterprise Button (variants, loading, links)
+│   │   ├── CounterButton.tsrx    # Action controls with keyboard shortcuts
+│   │   ├── CounterDisplay.tsrx   # Live state display node
+│   │   ├── CounterSection.tsrx   # Counter orchestrator
+│   │   └── Table.tsrx           # Enterprise data table
+│   ├── test/
+│   │   ├── OctaneTestCard.tsrx   # Test playground card
+│   │   ├── OctaneTestSection.tstsx# Test section with OctaneCompat host
+│   │   └── page.tsx              # Test route (React host)
+│   ├── globals.css               # Tailwind CSS + base tokens
+│   ├── layout.tsx                # Root layout (React)
+│   └── page.tsx                  # Main page (React host)
+├── .vscode/
+│   └── settings.json             # TSRX TS plugin + workspace SDK
+├── next.config.ts                # Turbopack + Octane loader config
+├── tsconfig.json                 # TypeScript config with TSRX plugin
+├── AGENTS.md                     # AI agent coding rules
+└── package.json
+```
+
+---
+
+## 🧩 Architecture: Native TSRX
+
+This project uses **native TSRX syntax** for all `.tsrx` components. The key patterns:
+
+```tsrx
+// Statement container — replaces return()
+export function Counter() @{
+  const [count, setCount] = useState(0);
+
+  function increment() {
+    setCount((prev: number) => prev + 1);
+  }
+
+  // @if directive — replaces ternary/&&
+  @if (count > 0) {
+    <div class="text-green-500">Positive</div>
+  } @else {
+    <div class="text-red-500">Zero or negative</div>
+  }
+
+  // @for directive — replaces .map()
+  @for (const item of items; index i; key item.id) {
+    <span>{item.name}</span>
+  }
+
+  <button onClick={increment}>Count: {count}</button>
+}
 ```
 
 ---
@@ -73,17 +130,34 @@ next-octane/
 ## 📖 Usage Example
 
 ```tsx
-import { OctaneCompat } from 'octane/react';
-import { CounterDisplay } from './components/CounterDisplay';
+// page.tsx (React host — must be .tsx for Next.js App Router)
+'use client';
 
-export function MySection() {
+import { OctaneCompat } from 'octane/react';
+import { OctaneTestSection } from './test/OctaneTestSection.tsrx';
+
+export default function Page() {
   return (
-    <OctaneCompat>
-      <CounterDisplay count={100} />
-    </OctaneCompat>
+    <main>
+      <OctaneCompat component={OctaneTestSection} />
+    </main>
   );
 }
 ```
+
+---
+
+## 📦 Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (Turbopack) |
+| UI Engine | Octane ^0.1.18 |
+| Language | TSRX (`.tsrx`) |
+| Compiler | `@octanejs/rspack-plugin/loader` |
+| TypeScript Plugin | `@tsrx/typescript-plugin` |
+| Styling | Tailwind CSS 4 |
+| Runtime | Node.js >= 22 |
 
 ---
 
