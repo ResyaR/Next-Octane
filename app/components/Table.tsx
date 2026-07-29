@@ -2,11 +2,11 @@ import {
   useState,
   useEffect,
   useRef,
-  createElement,
   isValidElement,
   cloneElement,
   Children
 } from 'react';
+import { createElement } from 'octane';
 
 export interface typeUtilityTable {
   noFilter?: boolean;
@@ -98,6 +98,12 @@ export interface typePropsTable {
   onActionClick?: (actionLabel: string, row: Record<string, any>) => void;
 }
 
+/**
+ * Official Octane UI Engine Table Component
+ * - Function Rendering: createElement imported directly from 'octane'
+ * - Component Hosting: Hosted inside <OctaneCompat component={Table} />
+ * - Features: 100% parity with original React Table (fetching, sorting, pagination, popup menu, bulk action, delete confirm)
+ */
 export default function Table({
   prototypeTable,
   trProps,
