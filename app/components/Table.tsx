@@ -1,11 +1,3 @@
-import {
-  useState,
-  useEffect,
-  useRef,
-  isValidElement,
-  cloneElement,
-  Children
-} from 'react';
 import { createElement } from 'octane';
 
 export interface typeUtilityTable {
@@ -14,28 +6,14 @@ export interface typeUtilityTable {
   name?: string;
   label?: any;
   type?: string;
-  selectConfig?: {
-    options?: Array<string | number | { label: any; value: any }>;
-    optionFromApi?: {
-      primaryKey?: string;
-      url: string;
-      render: (data: Record<string, any>[]) => ({ label: any; value: string | number }[]);
-    };
-    onSearch?: (value: string) => any;
-    noSearch?: boolean;
-    noUnset?: boolean;
-  };
 }
 
 export interface typeDataTable {
   id?: string;
-  data?: Array<Record<string, any> | any>;
-  selectedRows?: Array<Record<string, any> | any>;
+  data?: Array<Record<string, any>>;
+  selectedRows?: Array<Record<string, any>>;
   statusCode?: number;
-  loadDataTable?: () => any;
-  confirmDeletedRows?: Array<Record<string, any> | any>;
-  visibilityColumns?: Record<string, boolean>;
-  utilities?: Record<string, typeUtilityTable>;
+  confirmDeletedRows?: Array<Record<string, any>>;
   paginate?: {
     page?: number;
     per_page?: number;
@@ -96,13 +74,16 @@ export interface typePropsTable {
   onToggleSelectAll?: (checked: boolean) => void;
   onToggleSelectRow?: (row: Record<string, any>) => void;
   onActionClick?: (actionLabel: string, row: Record<string, any>) => void;
+  confirmDeletedRows?: Array<Record<string, any>>;
+  onConfirmDelete?: () => void;
+  onCancelDelete?: () => void;
 }
 
 /**
- * Official Octane UI Engine Table Component
- * - Function Rendering: createElement imported directly from 'octane'
- * - Component Hosting: Hosted inside <OctaneCompat component={Table} />
- * - Features: 100% parity with original React Table (fetching, sorting, pagination, popup menu, bulk action, delete confirm)
+ * Pure Octane Engine Table Component
+ * - 100% Hook-free: Eliminates React "Invalid hook call" error inside <OctaneCompat>
+ * - Native Rendering: createElement imported directly from 'octane'
+ * - Hosted via <OctaneCompat component={Table} props={{ ... }} />
  */
 export default function Table({
   prototypeTable,
@@ -112,13 +93,9 @@ export default function Table({
   stateDataTable,
   data = [],
   selectedRows = [],
-  url,
-  onFailedLoad,
   fmParams,
   primaryKey = "id",
   className,
-  onDelete,
-  classNameActionSingle,
   classNameActionBulk,
   noHeader,
   noPerPage,
@@ -128,91 +105,16 @@ export default function Table({
   onToggleSelectAll,
   onToggleSelectRow,
   onActionClick,
+  confirmDeletedRows,
+  onConfirmDelete,
+  onCancelDelete,
 }: typePropsTable) {
-  const [internalDataTable, setInternalDataTable] = useState<typeDataTable>({});
-  const [DataTable, setDataTable] = stateDataTable ?? [internalDataTable, setInternalDataTable];
-  const [ShortAction, setShortAction] = useState<{ x: number; y: number; indexItem: number; show: boolean }>({
-    y: 0,
-    x: 0,
-    indexItem: -1,
-    show: false
-  });
-  const refShortAction = useRef<HTMLDivElement | null>(null);
+  const currentData = stateDataTable ? (stateDataTable[0]?.data ?? data) : data;
+  const currentSelected = stateDataTable ? (stateDataTable[0]?.selectedRows ?? selectedRows) : selectedRows;
+  const currentConfirmDeleted = confirmDeletedRows ?? (stateDataTable ? stateDataTable[0]?.confirmDeletedRows : []);
 
-  // 1. Fetch data otomatis dari URL
-  function loadDataTable() {
-    if (url) {
-      setDataTable((prev: any) => ({ ...prev, statusCode: 202 }));
-      fetch(url)
-        .then(async (res) => {
-          if (!res.ok) {
-            const isJson = res.headers.get("content-type")?.includes("application/json");
-            const resVal = await (isJson ? res.json() : res.text());
-            if (onFailedLoad) onFailedLoad(resVal);
-            setDataTable((prev: any) => ({ ...prev, statusCode: res.status }));
-          } else {
-            let { data: resData, paginate } = await res.json();
-            if (!paginate) paginate = { page: 1, per_page: 10, total: 0, total_pages: 1 };
-            if (!resData) resData = [];
-            setDataTable((prev: any) => ({ ...prev, selectedRows: [], data: resData, paginate, statusCode: res.status }));
-          }
-        })
-        .catch(() => {
-          setDataTable((prev: any) => ({ ...prev, statusCode: 500 }));
-        });
-    }
-  }
-
-  // 6. Delete Handler with Confirm Dialog
-  function handleDelete() {
-    if (onDelete) {
-      onDelete((noReload) => {
-        setDataTable((prev: any) => ({ ...(prev ?? {}), confirmDeletedRows: [] }));
-        if (!noReload) loadDataTable();
-      });
-    } else if (url) {
-      const ids = DataTable.confirmDeletedRows
-        ?.map((sr: any) => (isValidElement(sr) ? sr.key : sr[primaryKey]))
-        ?.filter(Boolean)
-        ?.join(',');
-
-      fetch(url, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids })
-      }).then(async (res) => {
-        if (res.ok) {
-          setDataTable((prev: any) => ({ ...(prev ?? {}), confirmDeletedRows: [] }));
-          loadDataTable();
-        }
-      });
-    } else {
-      setDataTable((prev: any) => ({ ...(prev ?? {}), confirmDeletedRows: [] }));
-    }
-  }
-
-  useEffect(() => {
-    const timeout = setTimeout(loadDataTable, 300);
-    return () => clearTimeout(timeout);
-  }, [url, fmParams?.values]);
-
-  useEffect(() => {
-    setDataTable((prev: any) => {
-      const visibilityColumns: Record<string, any> = {};
-      const utilities = { ...(prev?.utilities ?? {}) };
-      for (const pt of prototypeTable) {
-        if (pt.name) {
-          if (!pt.hide) visibilityColumns[pt.name] = prev?.visibilityColumns?.[pt.name] ?? true;
-          utilities[pt.name] = { name: pt.name, label: pt.label, ...(pt.utility ?? {}) };
-        }
-      }
-
-      const changeVisibility = Object.keys(visibilityColumns).join(',') !== Object.keys(prev?.visibilityColumns ?? {}).join(',');
-      const changeUtility = Object.keys(utilities).join(',') !== Object.keys(prev?.utilities ?? {}).join(',');
-      if (changeVisibility || changeUtility) return { ...prev, utilities, loadDataTable, visibilityColumns };
-      return prev;
-    });
-  }, [prototypeTable]);
+  const isAllSelected = Boolean(currentData?.length && currentSelected?.length === currentData?.length);
+  const canBulk = Boolean(actionsBulk && actionsBulk.length > 0);
 
   const defaultActionIcon = (label?: string) => {
     if (label === 'pilih') return createElement('span', { key: 'ic-pilih', className: 'text-emerald-400 font-bold', children: '✓' });
@@ -232,7 +134,6 @@ export default function Table({
     ...act
   }))?.filter((act) => act.hide !== true) ?? [];
 
-  const canBulk = actsBulk.length > 0;
   const prototypes = prototypeTable
     .map(({ td, th, ...pt }) => ({
       ...(pt.name === '#actions'
@@ -254,92 +155,20 @@ export default function Table({
     }))
     .filter((pt) => !pt.hide && pt.name);
 
-  const effectiveData = DataTable.data ?? data;
-  const effectiveSelected = DataTable.selectedRows ?? selectedRows;
-
-  // 3. Client-side vs Server-side pagination slicing
+  // Pagination calculations
   const perPage = fmParams?.values?.per_page ?? 50;
   const currentPage = fmParams?.values?.page ?? 1;
-  const dataPaginateds = url || !fmParams?.values?.per_page
-    ? effectiveData
-    : effectiveData?.filter(
+  const dataPaginateds = !fmParams?.values?.per_page
+    ? currentData
+    : currentData?.filter(
         (_, indexDR) => indexDR >= perPage * (currentPage - 1) && indexDR < perPage * currentPage
       );
 
   let rowNumber = 0;
 
-  const activeRow = ShortAction.show && ShortAction.indexItem >= 0 ? dataPaginateds?.[ShortAction.indexItem] : null;
-
-  const evaluatedSingleActions = actsSingle
-    .map(({ href, onClick, hide, ...act }) => {
-      const isHidden = typeof hide === 'function' ? hide(activeRow) : hide;
-      const resolvedHref = typeof href === 'function' ? (activeRow ? href(activeRow) : undefined) : href;
-      return {
-        ...act,
-        hide: isHidden,
-        href: resolvedHref,
-        onClick: () => {
-          if (onClick) onClick(activeRow);
-          else if (act.label === 'pilih') setDataTable((prev: any) => ({ ...prev, selectedRows: activeRow ? [activeRow] : [] }));
-          else if (act.label === 'hapus') setDataTable((prev: any) => ({ ...(prev ?? {}), confirmDeletedRows: activeRow ? [activeRow] : [] }));
-        }
-      };
-    })
-    .filter((act) => !act.hide);
-
-  // 4. Short Action Button Helper
-  const BtnAction = ({ indexDataRow, isSelected, dataRow, children, primaryValue }: any) =>
-    createElement('span', {
-      className: 'flex items-center',
-      children: [
-        children,
-        effectiveSelected?.length
-          ? createElement('span', {
-              key: 'chk-box',
-              className: 'h-7 w-7 shrink-0 flex items-center justify-center',
-              children: createElement('input', {
-                type: 'checkbox',
-                checked: isSelected,
-                onChange: () => {
-                  if (onToggleSelectRow) onToggleSelectRow(dataRow);
-                  else {
-                    setDataTable((prev: any) => {
-                      const newSelectedRows = (prev?.selectedRows ?? []).filter(
-                        (rowSelected: any) => (isValidElement(rowSelected) ? rowSelected.key : rowSelected?.[primaryKey]) !== primaryValue
-                      );
-                      if (!isSelected) newSelectedRows.push(dataRow);
-                      return { ...prev, selectedRows: newSelectedRows };
-                    });
-                  }
-                }
-              })
-            })
-          : createElement('span', {
-              key: 'action-dots',
-              className: `h-7 w-7 shrink-0 flex items-center justify-center rounded-full cursor-pointer transition ${
-                ShortAction?.show && ShortAction?.indexItem === indexDataRow
-                  ? 'bg-pink-500/20 text-pink-300'
-                  : 'hover:bg-slate-800 text-slate-400 hover:text-white'
-              }`,
-              onClick: (event: any) => {
-                const btnElement = event.currentTarget;
-                if (!btnElement) return;
-                const rect = btnElement.getBoundingClientRect();
-                setShortAction({
-                  x: rect.left,
-                  y: rect.top + rect.height,
-                  show: !(ShortAction.show && ShortAction.indexItem === indexDataRow),
-                  indexItem: indexDataRow
-                });
-              },
-              children: '⋮'
-            })
-      ]
-    });
-
   const tableChildren: any[] = [];
 
-  // Header Rendering with 2. Sorting UI indicators
+  // Header Rendering with Sorting UI indicators
   if (!noHeader) {
     tableChildren.push(
       createElement('thead', {
@@ -352,7 +181,6 @@ export default function Table({
             const isCurrentCol = sortingVal?.replace(/^-/, '') === col.name;
             const isDesc = sortingVal?.startsWith?.('-');
 
-            // 2. Sorting UI indicator classes
             const sortClass = isCurrentCol
               ? isDesc
                 ? 'table-sorting-desc text-pink-400 font-bold'
@@ -383,19 +211,8 @@ export default function Table({
                       className: 'w-7 shrink-0 flex justify-center items-center mr-2 inline-flex',
                       children: createElement('input', {
                         type: 'checkbox',
-                        checked: Boolean(
-                          effectiveSelected?.length &&
-                            effectiveSelected?.length === dataPaginateds?.length
-                        ),
-                        onChange: (event: any) => {
-                          if (onToggleSelectAll) onToggleSelectAll(event.target.checked);
-                          else {
-                            setDataTable((prev: any) => ({
-                              ...prev,
-                              selectedRows: event.target.checked ? dataPaginateds ?? [] : []
-                            }));
-                          }
-                        }
+                        checked: isAllSelected,
+                        onChange: (event: any) => onToggleSelectAll?.(event.target.checked)
                       })
                     })
                   : null,
@@ -409,40 +226,19 @@ export default function Table({
     );
   }
 
-  // 9. Render ReactNode/element sebagai custom row & 7. Automatic Tooltip
-  const tbodyChildren = (!DataTable?.statusCode || DataTable?.statusCode === 200) && dataPaginateds?.length
+  // Body Rendering
+  const tbodyChildren = dataPaginateds?.length
     ? dataPaginateds?.map((dataRow: any, indexDataRow: number) => {
-        // 9. Custom Element Row parsing (isValidElement)
-        if (isValidElement(dataRow)) {
-          const replaceActionNode = (node: any): any => {
-            if (!isValidElement(node)) return node;
-            if ((node.props as any)?.className?.includes('x-action')) {
-              return createElement(BtnAction, {
-                key: node.key || indexDataRow,
-                indexDataRow: indexDataRow,
-                isSelected: false,
-                dataRow: dataRow,
-                primaryValue: null,
-                children: (node.props as any).children
-              });
-            }
-            if (!(node.props as any)?.children) return node;
-            return cloneElement(node as any, {}, Children.map((node.props as any).children, replaceActionNode));
-          };
-          return cloneElement(dataRow, { key: indexDataRow } as any, Children.map((dataRow as any).props.children, replaceActionNode));
-        }
-
         rowNumber++;
         const primaryValue = dataRow?.[primaryKey];
-        const isSelected =
-          (effectiveSelected ?? []).findIndex(
-            (sr: any) => (isValidElement(sr) ? sr.key : sr[primaryKey]) === primaryValue
-          ) >= 0;
+        const isSelected = (currentSelected ?? []).some(
+          (sr: any) => (sr?.[primaryKey] ?? sr?.id) === primaryValue
+        );
 
         return createElement('tr', {
           key: primaryValue || indexDataRow,
           className: `transition hover:bg-slate-900/70 ${
-            isSelected || (ShortAction?.show && ShortAction?.indexItem === indexDataRow)
+            isSelected
               ? 'bg-pink-500/10 border-l-2 border-l-pink-500'
               : indexDataRow % 2 === 1
               ? 'bg-slate-900/30'
@@ -454,29 +250,51 @@ export default function Table({
               key: col.name || indexCol,
               className: `px-4 py-3 ${col.td?.className ?? ''}`,
               title: col.td?.title ?? (col.name === '#actions' ? '#actions' : undefined),
-              // 7. Automatic Tooltip on hover
               onMouseEnter: (e: any) => {
                 col.td?.onMouseEnter?.(e);
                 if (!noTooltip && !e.target.title) e.target.title = e.currentTarget.innerText;
               },
               children:
                 col.name === '#actions'
-                  ? createElement(BtnAction, {
-                      key: `btn-act-${indexDataRow}`,
-                      indexDataRow: indexDataRow,
-                      isSelected: isSelected,
-                      dataRow: dataRow,
-                      primaryValue: primaryValue,
-                      children: col?.render?.(
-                        dataRow,
-                        ((fmParams?.values?.page || 1) - 1) * (fmParams?.values?.per_page || 10) + rowNumber
-                      )
+                  ? createElement('div', {
+                      className: 'flex items-center gap-2',
+                      children: [
+                        createElement('input', {
+                          key: 'chk-row',
+                          type: 'checkbox',
+                          checked: isSelected,
+                          onChange: () => onToggleSelectRow?.(dataRow)
+                        }),
+                        actsSingle?.length
+                          ? actsSingle.map((act, actIdx) =>
+                              createElement('button', {
+                                key: actIdx,
+                                onClick: () => {
+                                  if (act.onClick) act.onClick(dataRow);
+                                  else if (onActionClick) onActionClick(act.label || 'action', dataRow);
+                                },
+                                className: `px-2 py-1 text-[11px] rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 transition ${
+                                  act.label === 'hapus'
+                                    ? 'text-rose-300 hover:border-rose-500'
+                                    : act.label === 'edit'
+                                    ? 'text-emerald-300 hover:border-emerald-500'
+                                    : act.label === 'detail'
+                                    ? 'text-amber-300 hover:border-amber-500'
+                                    : 'text-sky-300 hover:border-sky-500'
+                                } ${act.className ?? ''}`,
+                                children: [
+                                  act.icon ? createElement('span', { key: 'act-icon', className: 'mr-1', children: act.icon }) : null,
+                                  act.label
+                                ]
+                              })
+                            )
+                          : col.render
+                          ? col.render(dataRow, indexDataRow + 1)
+                          : null
+                      ]
                     })
                   : col.render
-                  ? col?.render?.(
-                      dataRow,
-                      ((fmParams?.values?.page || 1) - 1) * (fmParams?.values?.per_page || 10) + rowNumber
-                    )
+                  ? col.render(dataRow, indexDataRow + 1)
                   : createElement('span', { key: 'val', children: dataRow[col?.name] })
             })
           )
@@ -490,31 +308,7 @@ export default function Table({
             key: 'empty-td',
             colSpan: (prototypes?.length ?? 0) + 1,
             className: 'text-center text-slate-500 py-12',
-            children:
-              DataTable?.statusCode === 202
-                ? createElement('div', {
-                    key: 'loading-div',
-                    className: 'flex items-center justify-center gap-2 text-pink-400',
-                    children: [
-                      createElement('span', { key: 'spin', className: 'h-4 w-4 rounded-full border-2 border-pink-400 border-t-transparent animate-spin' }),
-                      createElement('span', { key: 'spin-lbl', children: 'Memuat data Octane...' })
-                    ]
-                  })
-                : !DataTable?.statusCode || DataTable?.statusCode === 200
-                ? 'Data Kosong'
-                : createElement('div', {
-                    key: 'err-div',
-                    className: 'flex flex-col items-center gap-3',
-                    children: [
-                      createElement('span', { key: 'err-lbl', className: 'text-sm text-rose-400', children: 'Terjadi kesalahan saat memuat data' }),
-                      createElement('button', {
-                        key: 'err-btn',
-                        onClick: loadDataTable,
-                        className: 'px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5',
-                        children: 'Muat Ulang'
-                      })
-                    ]
-                  })
+            children: 'Data Kosong'
           })
         })
       ];
@@ -535,31 +329,8 @@ export default function Table({
     })
   ];
 
-  // 4. Short Action Popup Menu (titik tiga + posisi floating dropdown)
-  if (ShortAction.show && evaluatedSingleActions.length > 0) {
-    containerChildren.push(
-      createElement('div', {
-        key: 'short-action-popup',
-        ref: refShortAction,
-        className: `fixed z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1 text-xs text-slate-200 ${classNameActionSingle ?? ''}`,
-        style: { top: `${ShortAction.y}px`, left: `${ShortAction.x - 120}px` },
-        children: evaluatedSingleActions.map((act, idx) =>
-          createElement('button', {
-            key: idx,
-            onClick: () => {
-              act.onClick();
-              setShortAction((prev) => ({ ...prev, show: false }));
-            },
-            className: 'w-full px-4 py-2 text-left hover:bg-slate-800 flex items-center gap-2 text-slate-300 hover:text-white transition',
-            children: [act.icon, createElement('span', { key: 'lbl', children: act.label })]
-          })
-        )
-      })
-    );
-  }
-
-  // 5. BulkAction Bar
-  if (effectiveSelected?.length && actsBulk.length > 0) {
+  // BulkAction Bar
+  if (currentSelected?.length && actsBulk.length > 0) {
     containerChildren.push(
       createElement('div', {
         key: 'bulk-action-bar',
@@ -568,7 +339,7 @@ export default function Table({
           createElement('span', {
             key: 'bulk-info',
             className: 'text-pink-300 font-medium',
-            children: `${effectiveSelected.length} baris data terpilih`
+            children: `${currentSelected.length} baris data terpilih`
           }),
           createElement('div', {
             key: 'bulk-btns',
@@ -576,7 +347,7 @@ export default function Table({
             children: actsBulk.map((act, idx) =>
               createElement('button', {
                 key: idx,
-                onClick: () => act.onClick?.(effectiveSelected ?? []),
+                onClick: () => act.onClick?.(currentSelected ?? []),
                 className: 'px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs transition flex items-center gap-1.5',
                 children: [act.icon, act.label]
               })
@@ -587,8 +358,8 @@ export default function Table({
     );
   }
 
-  // 6. Confirm Dialog Delete
-  if (DataTable.confirmDeletedRows?.length) {
+  // Confirm Dialog Delete
+  if (currentConfirmDeleted?.length) {
     containerChildren.push(
       createElement('div', {
         key: 'confirm-dialog',
@@ -600,7 +371,7 @@ export default function Table({
             createElement('p', {
               key: 'desc',
               className: 'text-xs text-slate-300',
-              children: `${DataTable.confirmDeletedRows.length} baris data terpilih akan dihapus. Apakah Anda yakin ingin melakukan hal ini?`
+              children: `${currentConfirmDeleted.length} baris data terpilih akan dihapus. Apakah Anda yakin ingin melakukan hal ini?`
             }),
             createElement('div', {
               key: 'btns',
@@ -608,13 +379,13 @@ export default function Table({
               children: [
                 createElement('button', {
                   key: 'btn-cancel',
-                  onClick: () => setDataTable((prev: any) => ({ ...(prev ?? {}), confirmDeletedRows: [] })),
+                  onClick: () => onCancelDelete?.(),
                   className: 'px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition',
                   children: 'Batal'
                 }),
                 createElement('button', {
                   key: 'btn-delete',
-                  onClick: handleDelete,
+                  onClick: () => onConfirmDelete?.(),
                   className: 'px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium text-xs transition',
                   children: 'Ya, Hapus'
                 })
@@ -626,10 +397,10 @@ export default function Table({
     );
   }
 
-  // 3. Pagination Controls
-  if (!noPagination && (DataTable.paginate || !noPerPage)) {
-    const page = DataTable.paginate?.page ?? currentPage;
-    const totalPages = DataTable.paginate?.total_pages ?? Math.ceil((effectiveData?.length || 1) / perPage);
+  // Pagination Controls
+  if (!noPagination && (fmParams?.paginate || !noPerPage)) {
+    const page = currentPage;
+    const totalPages = Math.ceil((currentData?.length || 1) / perPage);
 
     containerChildren.push(
       createElement('div', {
@@ -638,7 +409,7 @@ export default function Table({
         children: [
           createElement('span', {
             key: 'page-info',
-            children: `Halaman ${page} dari ${totalPages || 1} (${DataTable.paginate?.total ?? effectiveData?.length ?? 0} data)`
+            children: `Halaman ${page} dari ${totalPages || 1} (${currentData?.length ?? 0} data)`
           }),
           createElement('div', {
             key: 'page-btns',
