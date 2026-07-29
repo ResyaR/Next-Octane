@@ -2,28 +2,26 @@
 
 import { useState } from 'react';
 import { OctaneCompat } from 'octane/react';
-import Table, { typePrototypeTable, typeDataTable } from '../components/Table';
 import { OctaneTestCard } from './OctaneTestCard';
+import { OctaneTableIsland } from '../components/OctaneTable';
 
 export function OctaneTestSection() {
   const [testCount, setTestCount] = useState(42);
   const [engineMode, setEngineMode] = useState<'Standard' | 'Turbo' | 'Hyper'>('Standard');
 
-  const [dataTable, setDataTable] = useState<typeDataTable>({
-    statusCode: 200,
-    data: [
-      { id: 'USR-001', name: 'Dominic Gannaway', email: 'dominic@octanejs.dev', role: 'Core Engine Creator', department: 'Framework Architecture', status: 'Aktif' },
-      { id: 'USR-002', name: 'Resya R', email: 'resya@octane.dev', role: 'Lead Frontend Engineer', department: 'Engineering', status: 'Aktif' },
-      { id: 'USR-003', name: 'Sarah Connor', email: 'sarah@cyberdyne.io', role: 'Security & QA Specialist', department: 'Quality Assurance', status: 'Aktif' },
-      { id: 'USR-004', name: 'Alex Rivera', email: 'alex@antigravity.ai', role: 'AI Systems Architect', department: 'Product AI', status: 'Cuti' },
-      { id: 'USR-005', name: 'Marcus Vance', email: 'marcus@vance.net', role: 'DevOps & Cloud Lead', department: 'Infrastructure', status: 'Aktif' },
-      { id: 'USR-006', name: 'Elena Rostova', email: 'elena@rostova.org', role: 'UI/UX Principal Designer', department: 'Design System', status: 'Non Aktif' },
-    ],
-    paginate: { page: 1, per_page: 10, total: 6, total_pages: 1 }
-  });
+  const [tableData, setTableData] = useState([
+    { id: 'USR-001', name: 'Dominic Gannaway', email: 'dominic@octanejs.dev', role: 'Core Engine Creator', department: 'Framework Architecture', status: 'Aktif' },
+    { id: 'USR-002', name: 'Resya R', email: 'resya@octane.dev', role: 'Lead Frontend Engineer', department: 'Engineering', status: 'Aktif' },
+    { id: 'USR-003', name: 'Sarah Connor', email: 'sarah@cyberdyne.io', role: 'Security & QA Specialist', department: 'Quality Assurance', status: 'Aktif' },
+    { id: 'USR-004', name: 'Alex Rivera', email: 'alex@antigravity.ai', role: 'AI Systems Architect', department: 'Product AI', status: 'Cuti' },
+    { id: 'USR-005', name: 'Marcus Vance', email: 'marcus@vance.net', role: 'DevOps & Cloud Lead', department: 'Infrastructure', status: 'Aktif' },
+    { id: 'USR-006', name: 'Elena Rostova', email: 'elena@rostova.org', role: 'UI/UX Principal Designer', department: 'Design System', status: 'Non Aktif' },
+  ]);
 
-  const prototypes: typePrototypeTable[] = [
-    { name: '#numRow', label: 'No.' },
+  const [selectedRows, setSelectedRows] = useState<Array<Record<string, any>>>([]);
+
+  const prototypes = [
+    { name: '#numRow', label: 'No.', render: (_: any, idx: number) => `#${idx}` },
     { name: 'id', label: 'ID Pengguna' },
     { name: 'name', label: 'Nama Lengkap' },
     { name: 'email', label: 'Email' },
@@ -32,7 +30,7 @@ export function OctaneTestSection() {
     {
       name: 'status',
       label: 'Status',
-      render: (row) => (
+      render: (row: any) => (
         <span className={`px-2.5 py-0.5 rounded text-[11px] font-medium border ${
           row.status === 'Aktif'
             ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
@@ -47,11 +45,28 @@ export function OctaneTestSection() {
     { name: '#actions', label: 'Aksi' }
   ];
 
-  const actionsSingle = [
-    { label: 'detail', onClick: (row: any) => alert(`Detail Pengguna: ${row.name}`) },
-    { label: 'edit', onClick: (row: any) => alert(`Edit Pengguna: ${row.name}`) },
-    { label: 'hapus', onClick: (row: any) => alert(`Hapus Pengguna: ${row.name}`) },
-  ];
+  const handleToggleSelectAll = (checked: boolean) => {
+    setSelectedRows(checked ? [...tableData] : []);
+  };
+
+  const handleToggleSelectRow = (row: Record<string, any>) => {
+    setSelectedRows(prev => {
+      const exists = prev.some(r => r.id === row.id);
+      if (exists) return prev.filter(r => r.id !== row.id);
+      return [...prev, row];
+    });
+  };
+
+  const handleActionClick = (actionLabel: string, row: Record<string, any>) => {
+    if (actionLabel === 'hapus') {
+      if (confirm(`Apakah Anda yakin ingin menghapus ${row.name}?`)) {
+        setTableData(prev => prev.filter(r => r.id !== row.id));
+        setSelectedRows(prev => prev.filter(r => r.id !== row.id));
+      }
+    } else {
+      alert(`[Aksi Octane: ${actionLabel.toUpperCase()}] Pengguna: ${row.name} (${row.email})`);
+    }
+  };
 
   const handleIncrement = () => setTestCount(prev => prev + 1);
   const handleDecrement = () => setTestCount(prev => prev - 1);
@@ -78,25 +93,31 @@ export function OctaneTestSection() {
         }}
       />
 
-      {/* Enterprise Table Component */}
+      {/* Pure Octane Engine Table Island Hosted via OctaneCompat */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse" />
             <h3 className="text-base font-semibold text-white tracking-tight">
-              Tabel Pengguna Enterprise
+              Tabel Pengguna Enterprise (Pure Octane Engine Island via &lt;OctaneCompat /&gt;)
             </h3>
           </div>
-          <span className="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
-            Table.tsx
+          <span className="text-xs font-mono text-pink-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
+            Octane Native Island
           </span>
         </div>
 
-        <Table
-          prototypeTable={prototypes}
-          actionsSingle={actionsSingle as any}
-          stateDataTable={[dataTable, setDataTable]}
-          variant="striped"
+        <OctaneCompat
+          component={OctaneTableIsland}
+          props={{
+            prototypes,
+            data: tableData,
+            selectedRows,
+            primaryKey: 'id',
+            onToggleSelectAll: handleToggleSelectAll,
+            onToggleSelectRow: handleToggleSelectRow,
+            onActionClick: handleActionClick
+          }}
         />
       </div>
     </section>
