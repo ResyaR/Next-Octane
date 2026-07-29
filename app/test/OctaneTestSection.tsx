@@ -78,28 +78,25 @@ export function OctaneTestSection() {
         }}
       />
 
-      {/* Official Enterprise Table Component Hosted via OctaneCompat */}
+      {/* Enterprise Table Component */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse" />
             <h3 className="text-base font-semibold text-white tracking-tight">
-              Tabel Pengguna Enterprise (Hosted via &lt;OctaneCompat /&gt;)
+              Tabel Pengguna Enterprise
             </h3>
           </div>
-          <span className="text-xs font-mono text-pink-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
-            Octane Native Engine
+          <span className="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
+            Table.tsx
           </span>
         </div>
 
-        <OctaneCompat
-          component={Table}
-          props={{
-            prototypeTable: prototypes,
-            actionsSingle: actionsSingle as any,
-            stateDataTable: [dataTable, setDataTable],
-            variant: "striped"
-          }}
+        <Table
+          prototypeTable={prototypes}
+          actionsSingle={actionsSingle as any}
+          stateDataTable={[dataTable, setDataTable]}
+          variant="striped"
         />
       </div>
     </section>
