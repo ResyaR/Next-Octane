@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { createElement as createOctaneElement } from 'octane';
 import { OctaneCompat } from 'octane/react';
 import Table, { typePrototypeTable } from '../components/Table';
 import { OctaneTestCard } from './OctaneTestCard';
@@ -21,7 +22,7 @@ export function OctaneTestSection() {
   const [selectedRows, setSelectedRows] = useState<Array<Record<string, any>>>([]);
 
   const prototypes: typePrototypeTable[] = [
-    { name: '#numRow', label: 'No.', render: (_: any, idx: number) => `#${idx}` },
+    { name: '#numRow', label: 'No.', render: (_: any, idx?: number) => `#${idx ?? 1}` },
     { name: 'id', label: 'ID Pengguna' },
     { name: 'name', label: 'Nama Lengkap' },
     { name: 'email', label: 'Email' },
@@ -30,17 +31,17 @@ export function OctaneTestSection() {
     {
       name: 'status',
       label: 'Status',
-      render: (row: any) => (
-        <span className={`px-2.5 py-0.5 rounded text-[11px] font-medium border ${
-          row.status === 'Aktif'
-            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
-            : row.status === 'Cuti'
-            ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
-            : 'bg-slate-800 text-slate-400 border-slate-700'
-        }`}>
-          {row.status}
-        </span>
-      )
+      render: (row: any) =>
+        createOctaneElement('span', {
+          className: `px-2.5 py-0.5 rounded text-[11px] font-medium border ${
+            row.status === 'Aktif'
+              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+              : row.status === 'Cuti'
+              ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
+              : 'bg-slate-800 text-slate-400 border-slate-700'
+          }`,
+          children: row.status
+        })
     },
     { name: '#actions', label: 'Aksi' }
   ];
