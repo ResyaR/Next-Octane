@@ -1,19 +1,23 @@
 'use client';
 
 import {
-  DetailedHTMLProps,
-  Dispatch,
-  HTMLAttributes,
-  isValidElement,
-  ReactNode,
-  SetStateAction,
-  TdHTMLAttributes,
-  ThHTMLAttributes,
-  useEffect,
   useState,
-  Children,
-  cloneElement,
+  useEffect,
   useRef,
+  createElement,
+  isValidElement,
+  cloneElement,
+  Children,
+} from 'octane';
+
+import type {
+  ReactNode,
+  Dispatch,
+  SetStateAction,
+  DetailedHTMLProps,
+  HTMLAttributes,
+  ThHTMLAttributes,
+  TdHTMLAttributes,
   MouseEvent
 } from 'react';
 
@@ -116,13 +120,7 @@ export default function Table({
   primaryKey = "id",
   className,
   onDelete,
-  classNameActionSingle,
-  classNameActionBulk,
   noHeader,
-  noPerPage,
-  noPagination,
-  noTooltip,
-  variant = 'striped',
 }: typePropsTable) {
   const [internalDataTable, setInternalDataTable] = useState<typeDataTable>({});
   const [DataTable, setDataTable] = stateDataTable ?? [internalDataTable, setInternalDataTable];
@@ -132,11 +130,8 @@ export default function Table({
     indexItem: -1,
     show: false
   });
-  const refShortAction = useRef<HTMLDivElement>(null);
+  const refShortAction = useRef<HTMLDivElement | null>(null);
 
-  /**
-   * Function Handlers
-   */
   function loadDataTable() {
     if (url) {
       setDataTable((prev) => ({ ...prev, statusCode: 202 }));
@@ -210,30 +205,11 @@ export default function Table({
     });
   }, [prototypeTable]);
 
-  /**
-   * Shorthand helpers & SVG Icons
-   */
   const defaultActionIcon = (label?: string) => {
-    if (label === 'pilih') return (
-      <svg className="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-      </svg>
-    );
-    if (label === 'hapus') return (
-      <svg className="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-      </svg>
-    );
-    if (label === 'edit') return (
-      <svg className="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-      </svg>
-    );
-    if (label === 'detail') return (
-      <svg className="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    );
+    if (label === 'pilih') return createElement('span', { key: 'ic-pilih', className: 'text-emerald-400 font-bold', children: '✓' });
+    if (label === 'hapus') return createElement('span', { key: 'ic-hapus', className: 'text-rose-400 font-bold', children: '✕' });
+    if (label === 'edit') return createElement('span', { key: 'ic-edit', className: 'text-sky-400 font-bold', children: '✎' });
+    if (label === 'detail') return createElement('span', { key: 'ic-detail', className: 'text-amber-400 font-bold', children: 'ℹ' });
     return undefined;
   };
 
@@ -262,7 +238,7 @@ export default function Table({
             utility: { noFilter: true, noSorting: true },
             th: { className: 'max-sm:hidden pr-1 w-0', ...(th ?? {}) },
             td: { className: 'max-sm:hidden pr-1 py-0', ...(td ?? {}) },
-            render: (_: any, no: any) => <span className="text-slate-400 text-xs">{`#${no}`}</span>
+            render: (_: any, no: any) => createElement('span', { key: 'no-cell', className: 'text-slate-400 text-xs', children: `#${no}` })
           }
         : { td, th }),
       ...pt
@@ -298,233 +274,251 @@ export default function Table({
     })
     .filter((act) => !act.hide);
 
-  /**
-   * Action Button Helper
-   */
-  const BtnAction = ({ indexDataRow, isSelected, dataRow, children, primaryValue }: any) => (
-    <span className="flex items-center">
-      {children}
-      {!!DataTable.selectedRows?.length ? (
-        <span className="h-7 w-7 shrink-0 flex items-center justify-center">
-          <input
-            type="checkbox"
-            checked={isSelected}
-            onChange={() => {
-              setDataTable((prev) => {
-                const newSelectedRows = (prev.selectedRows ?? []).filter(
-                  (rowSelected: any) => rowSelected?.[primaryKey] !== primaryValue
-                );
-                if (!isSelected) newSelectedRows.push(dataRow);
-                return { ...prev, selectedRows: newSelectedRows };
-              });
-            }}
-          />
-        </span>
-      ) : (
-        <span
-          className={`h-7 w-7 shrink-0 flex items-center justify-center rounded-full ${
-            ShortAction?.show && ShortAction?.indexItem === indexDataRow
-              ? 'bg-pink-500/20 text-pink-300'
-              : 'cursor-pointer hover:bg-slate-800 text-slate-400 hover:text-white'
-          }`}
-          onClick={(event) => {
-            const btnElement = event.currentTarget;
-            if (!btnElement) return;
-            const rect = btnElement.getBoundingClientRect();
-            setShortAction({
-              x: rect.left,
-              y: rect.top + rect.height,
-              show: !(ShortAction.show && ShortAction.indexItem === indexDataRow),
-              indexItem: indexDataRow
-            });
-          }}
-        >
-          <svg className="w-4 h-4 text-slate-300" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
-          </svg>
-        </span>
-      )}
-    </span>
-  );
-
-  return (
-    <div className={`w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 font-sans text-xs ${className ?? ''}`}>
-      <table className="w-full text-left border-collapse">
-        {!noHeader && (
-          <thead className="bg-slate-900/90 text-slate-400 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-800">
-            <tr>
-              {prototypes?.map((col, indexCol) => {
-                const sortingVal = fmParams?.values?.sortings?.[0];
-                const isCurrentCol = sortingVal?.replace(/^-/, '') === col.name;
-                const isDesc = sortingVal?.startsWith?.('-');
-                return (
-                  <th
-                    {...(col.th ?? {})}
-                    key={col.name || indexCol}
-                    className={`px-4 py-3 font-semibold text-slate-300 ${col.th?.className ?? ''}`}
-                    onClick={(e) => {
-                      col.th?.onClick?.(e);
-                      if (col?.utility?.noSorting || !fmParams?.setValues) return;
-                      fmParams.setValues((prev: any) => {
-                        let sortings = [...(prev?.sortings ?? [])];
-                        if (isCurrentCol) {
-                          if (isDesc) sortings[0] = col.name;
-                          else if (sortings[0]) sortings = [];
-                        } else sortings[0] = `-${col.name}`;
-                        return { ...prev, sortings };
-                      });
-                    }}
-                  >
-                    {col.name === '#actions' && canBulk && (
-                      <span key="#actions-check" className="w-7 shrink-0 flex justify-center items-center">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(
-                            DataTable.selectedRows?.length &&
-                              DataTable.selectedRows?.length === dataPaginateds?.length
-                          )}
-                          onChange={(event) =>
-                            setDataTable((prev) => ({
-                              ...prev,
-                              selectedRows: event.target.checked ? dataPaginateds ?? [] : []
-                            }))
-                          }
-                        />
-                      </span>
-                    )}
-                    {col.label}
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-        )}
-        <tbody className="divide-y divide-slate-800/80 text-slate-300">
-          {(!DataTable?.statusCode || DataTable?.statusCode === 200) && dataPaginateds?.length ? (
-            dataPaginateds?.map((dataRow: any, indexDataRow) => {
-              if (isValidElement(dataRow)) {
-                const replaceActionNode = (node: any): any => {
-                  if (!isValidElement(node)) return node;
-                  if ((node.props as any)?.className?.includes('x-action')) {
-                    return (
-                      <BtnAction
-                        key={node.key || indexDataRow}
-                        indexDataRow={indexDataRow}
-                        isSelected={false}
-                        dataRow={dataRow}
-                        primaryValue={null}
-                      >
-                        {(node.props as any).children}
-                      </BtnAction>
+  const BtnAction = ({ indexDataRow, isSelected, dataRow, children, primaryValue }: any) =>
+    createElement('span', {
+      className: 'flex items-center',
+      children: [
+        children,
+        DataTable.selectedRows?.length
+          ? createElement('span', {
+              key: 'chk-box',
+              className: 'h-7 w-7 shrink-0 flex items-center justify-center',
+              children: createElement('input', {
+                type: 'checkbox',
+                checked: isSelected,
+                onChange: () => {
+                  setDataTable((prev) => {
+                    const newSelectedRows = (prev.selectedRows ?? []).filter(
+                      (rowSelected: any) => rowSelected?.[primaryKey] !== primaryValue
                     );
-                  }
-                  if (!(node.props as any)?.children) return node;
-                  return cloneElement(node as any, {}, Children.map((node.props as any).children, replaceActionNode));
-                };
-                return cloneElement(dataRow, { key: indexDataRow } as any, Children.map((dataRow as any).props.children, replaceActionNode));
-              }
-
-              rowNumber++;
-              const primaryValue = dataRow?.[primaryKey];
-              const isSelected =
-                (DataTable.selectedRows ?? []).findIndex(
-                  (sr: any) => (isValidElement(sr) ? sr.key : sr[primaryKey]) === primaryValue
-                ) >= 0;
-
-              return (
-                <tr
-                  key={primaryValue || indexDataRow}
-                  {...trProps}
-                  onClick={(e) => trProps?.onClick?.(e, dataRow)}
-                  className={`transition hover:bg-slate-900/70 ${
-                    isSelected || (ShortAction?.show && ShortAction?.indexItem === indexDataRow)
-                      ? 'bg-pink-500/10'
-                      : indexDataRow % 2 === 1
-                      ? 'bg-slate-900/30'
-                      : 'bg-transparent'
-                  } ${trProps?.className ?? ''}`}
-                >
-                  {prototypes?.map((col, indexCol) => (
-                    <td
-                      key={col.name || indexCol}
-                      {...(col.td ?? {})}
-                      className={`px-4 py-3 ${col.td?.className ?? ''}`}
-                      title={col.td?.title ?? (col.name === '#actions' ? '#actions' : undefined)}
-                    >
-                      {col.name === '#actions' ? (
-                        <BtnAction
-                          indexDataRow={indexDataRow}
-                          isSelected={isSelected}
-                          dataRow={dataRow}
-                          primaryValue={primaryValue}
-                        >
-                          {col?.render?.(
-                            dataRow,
-                            ((fmParams?.values?.page || 1) - 1) * (fmParams?.values?.per_page || 10) + rowNumber
-                          )}
-                        </BtnAction>
-                      ) : col.render ? (
-                        col?.render?.(
-                          dataRow,
-                          ((fmParams?.values?.page || 1) - 1) * (fmParams?.values?.per_page || 10) + rowNumber
-                        )
-                      ) : (
-                        <span>{dataRow[col?.name]}</span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              );
+                    if (!isSelected) newSelectedRows.push(dataRow);
+                    return { ...prev, selectedRows: newSelectedRows };
+                  });
+                }
+              })
             })
-          ) : (
-            <tr className="empty-row col-span-full">
-              <td colSpan={(prototypes?.length ?? 0) + 1} className="text-center text-slate-500 py-12">
-                {DataTable?.statusCode === 202 ? (
-                  <div className="flex items-center justify-center gap-2 text-pink-400">
-                    <span className="h-4 w-4 rounded-full border-2 border-pink-400 border-t-transparent animate-spin" />
-                    <span>Memuat data Octane...</span>
-                  </div>
-                ) : !DataTable?.statusCode || DataTable?.statusCode === 200 ? (
-                  'Data Kosong'
-                ) : (
-                  <div className="flex flex-col items-center gap-3">
-                    <span className="text-sm text-rose-400">Terjadi kesalahan saat memuat data</span>
-                    <button
-                      onClick={loadDataTable}
-                      className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5"
-                    >
-                      <span>Muat Ulang</span>
-                    </button>
-                  </div>
-                )}
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+          : createElement('span', {
+              key: 'action-dots',
+              className: `h-7 w-7 shrink-0 flex items-center justify-center rounded-full ${
+                ShortAction?.show && ShortAction?.indexItem === indexDataRow
+                  ? 'bg-pink-500/20 text-pink-300'
+                  : 'cursor-pointer hover:bg-slate-800 text-slate-400 hover:text-white'
+              }`,
+              onClick: (event: any) => {
+                const btnElement = event.currentTarget;
+                if (!btnElement) return;
+                const rect = btnElement.getBoundingClientRect();
+                setShortAction({
+                  x: rect.left,
+                  y: rect.top + rect.height,
+                  show: !(ShortAction.show && ShortAction.indexItem === indexDataRow),
+                  indexItem: indexDataRow
+                });
+              },
+              children: '⋮'
+            })
+      ]
+    });
 
-      {/* Short Action Popup Menu */}
-      {ShortAction.show && (
-        <div
-          ref={refShortAction}
-          className="fixed z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1 text-xs text-slate-200"
-          style={{ top: `${ShortAction.y}px`, left: `${ShortAction.x - 120}px` }}
-        >
-          {evaluatedSingleActions.map((act, idx) => (
-            <button
-              key={idx}
-              onClick={() => {
-                act.onClick();
-                setShortAction((prev) => ({ ...prev, show: false }));
-              }}
-              className="w-full px-4 py-2 text-left hover:bg-slate-800 flex items-center gap-2 text-slate-300 hover:text-white transition"
-            >
-              {act.icon}
-              <span>{act.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+  const tableChildren: any[] = [];
+
+  if (!noHeader) {
+    tableChildren.push(
+      createElement('thead', {
+        key: 'thead-root',
+        className: 'bg-slate-900/90 text-slate-400 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-800',
+        children: createElement('tr', {
+          key: 'tr-head',
+          children: prototypes?.map((col, indexCol) => {
+            const sortingVal = fmParams?.values?.sortings?.[0];
+            const isCurrentCol = sortingVal?.replace(/^-/, '') === col.name;
+            const isDesc = sortingVal?.startsWith?.('-');
+            return createElement('th', {
+              key: col.name || indexCol,
+              className: `px-4 py-3 font-semibold text-slate-300 ${col.th?.className ?? ''}`,
+              onClick: (e: any) => {
+                col.th?.onClick?.(e);
+                if (col?.utility?.noSorting || !fmParams?.setValues) return;
+                fmParams.setValues((prev: any) => {
+                  let sortings = [...(prev?.sortings ?? [])];
+                  if (isCurrentCol) {
+                    if (isDesc) sortings[0] = col.name;
+                    else if (sortings[0]) sortings = [];
+                  } else sortings[0] = `-${col.name}`;
+                  return { ...prev, sortings };
+                });
+              },
+              children: [
+                col.name === '#actions' && canBulk
+                  ? createElement('span', {
+                      key: '#actions-check',
+                      className: 'w-7 shrink-0 flex justify-center items-center',
+                      children: createElement('input', {
+                        type: 'checkbox',
+                        checked: Boolean(
+                          DataTable.selectedRows?.length &&
+                            DataTable.selectedRows?.length === dataPaginateds?.length
+                        ),
+                        onChange: (event: any) =>
+                          setDataTable((prev) => ({
+                            ...prev,
+                            selectedRows: event.target.checked ? dataPaginateds ?? [] : []
+                          }))
+                      })
+                    })
+                  : null,
+                col.label
+              ]
+            });
+          })
+        })
+      })
+    );
+  }
+
+  const tbodyChildren = (!DataTable?.statusCode || DataTable?.statusCode === 200) && dataPaginateds?.length
+    ? dataPaginateds?.map((dataRow: any, indexDataRow) => {
+        if (isValidElement(dataRow)) {
+          const replaceActionNode = (node: any): any => {
+            if (!isValidElement(node)) return node;
+            if ((node.props as any)?.className?.includes('x-action')) {
+              return createElement(BtnAction, {
+                key: node.key || indexDataRow,
+                indexDataRow: indexDataRow,
+                isSelected: false,
+                dataRow: dataRow,
+                primaryValue: null,
+                children: (node.props as any).children
+              });
+            }
+            if (!(node.props as any)?.children) return node;
+            return cloneElement(node as any, {}, Children.map((node.props as any).children, replaceActionNode));
+          };
+          return cloneElement(dataRow, { key: indexDataRow } as any, Children.map((dataRow as any).props.children, replaceActionNode));
+        }
+
+        rowNumber++;
+        const primaryValue = dataRow?.[primaryKey];
+        const isSelected =
+          (DataTable.selectedRows ?? []).findIndex(
+            (sr: any) => (isValidElement(sr) ? sr.key : sr[primaryKey]) === primaryValue
+          ) >= 0;
+
+        return createElement('tr', {
+          key: primaryValue || indexDataRow,
+          className: `transition hover:bg-slate-900/70 ${
+            isSelected || (ShortAction?.show && ShortAction?.indexItem === indexDataRow)
+              ? 'bg-pink-500/10'
+              : indexDataRow % 2 === 1
+              ? 'bg-slate-900/30'
+              : 'bg-transparent'
+          } ${trProps?.className ?? ''}`,
+          onClick: (e: any) => trProps?.onClick?.(e, dataRow),
+          children: prototypes?.map((col, indexCol) =>
+            createElement('td', {
+              key: col.name || indexCol,
+              className: `px-4 py-3 ${col.td?.className ?? ''}`,
+              title: col.td?.title ?? (col.name === '#actions' ? '#actions' : undefined),
+              children:
+                col.name === '#actions'
+                  ? createElement(BtnAction, {
+                      key: `btn-act-${indexDataRow}`,
+                      indexDataRow: indexDataRow,
+                      isSelected: isSelected,
+                      dataRow: dataRow,
+                      primaryValue: primaryValue,
+                      children: col?.render?.(
+                        dataRow,
+                        ((fmParams?.values?.page || 1) - 1) * (fmParams?.values?.per_page || 10) + rowNumber
+                      )
+                    })
+                  : col.render
+                  ? col?.render?.(
+                      dataRow,
+                      ((fmParams?.values?.page || 1) - 1) * (fmParams?.values?.per_page || 10) + rowNumber
+                    )
+                  : createElement('span', { key: 'val', children: dataRow[col?.name] })
+            })
+          )
+        });
+      })
+    : [
+        createElement('tr', {
+          key: 'empty-row',
+          className: 'empty-row col-span-full',
+          children: createElement('td', {
+            key: 'empty-td',
+            colSpan: (prototypes?.length ?? 0) + 1,
+            className: 'text-center text-slate-500 py-12',
+            children:
+              DataTable?.statusCode === 202
+                ? createElement('div', {
+                    key: 'loading-div',
+                    className: 'flex items-center justify-center gap-2 text-pink-400',
+                    children: [
+                      createElement('span', { key: 'spin', className: 'h-4 w-4 rounded-full border-2 border-pink-400 border-t-transparent animate-spin' }),
+                      createElement('span', { key: 'spin-lbl', children: 'Memuat data Octane...' })
+                    ]
+                  })
+                : !DataTable?.statusCode || DataTable?.statusCode === 200
+                ? 'Data Kosong'
+                : createElement('div', {
+                    key: 'err-div',
+                    className: 'flex flex-col items-center gap-3',
+                    children: [
+                      createElement('span', { key: 'err-lbl', className: 'text-sm text-rose-400', children: 'Terjadi kesalahan saat memuat data' }),
+                      createElement('button', {
+                        key: 'err-btn',
+                        onClick: loadDataTable,
+                        className: 'px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5',
+                        children: 'Muat Ulang'
+                      })
+                    ]
+                  })
+          })
+        })
+      ];
+
+  tableChildren.push(
+    createElement('tbody', {
+      key: 'tbody-root',
+      className: 'divide-y divide-slate-800/80 text-slate-300',
+      children: tbodyChildren
+    })
   );
+
+  const containerChildren: any[] = [
+    createElement('table', {
+      key: 'octane-table-root',
+      className: 'w-full text-left border-collapse',
+      children: tableChildren
+    })
+  ];
+
+  if (ShortAction.show) {
+    containerChildren.push(
+      createElement('div', {
+        key: 'short-action-popup',
+        ref: refShortAction,
+        className: 'fixed z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1 text-xs text-slate-200',
+        style: { top: `${ShortAction.y}px`, left: `${ShortAction.x - 120}px` },
+        children: evaluatedSingleActions.map((act, idx) =>
+          createElement('button', {
+            key: idx,
+            onClick: () => {
+              act.onClick();
+              setShortAction((prev) => ({ ...prev, show: false }));
+            },
+            className: 'w-full px-4 py-2 text-left hover:bg-slate-800 flex items-center gap-2 text-slate-300 hover:text-white transition',
+            children: [act.icon, createElement('span', { key: 'lbl', children: act.label })]
+          })
+        )
+      })
+    );
+  }
+
+  return createElement('div', {
+    className: `w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 font-sans text-xs ${className ?? ''}`,
+    children: containerChildren
+  });
 }
