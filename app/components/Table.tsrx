@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'octane';
+import { useState, useEffect, useRef, createElement } from 'octane';
 
 export interface typeUtilityTable {
   noFilter?: boolean;
@@ -91,10 +91,34 @@ export interface typePropsTable {
 }
 
 /**
+ * Converts React Element objects ({ $$typeof, type, props }) into Native Octane Element Descriptors
+ * preventing "Objects are not valid as an Octane child" error when React JSX is passed into Octane Islands.
+ */
+function renderOctaneChild(child: any): any {
+  if (child === null || child === undefined || typeof child === 'boolean' || typeof child === 'number' || typeof child === 'string') {
+    return child;
+  }
+  if (Array.isArray(child)) {
+    return child.map(renderOctaneChild);
+  }
+  if (typeof child === 'object' && (child.$$typeof || child.type)) {
+    const { children, ...restProps } = child.props || {};
+    let processedChildren = children;
+    if (Array.isArray(children)) {
+      processedChildren = children.map(renderOctaneChild);
+    } else if (children && typeof children === 'object') {
+      processedChildren = renderOctaneChild(children);
+    }
+    return createElement(child.type || 'div', { ...restProps, children: processedChildren });
+  }
+  return child;
+}
+
+/**
  * Native Octane Engine Table Component (.tsrx)
  * - Extension: .tsrx (Compiled by @octanejs/rspack-plugin/loader)
  * - Hooks: Native Octane Hooks (useState, useEffect, useRef from 'octane')
- * - Syntax: Pure JSX optimized by Octane Compiler
+ * - Syntax: Pure JSX optimized by Octane Compiler with React child bridge
  */
 export default function Table({
   prototypeTable,
@@ -133,7 +157,6 @@ export default function Table({
 
   const refShortAction = useRef<HTMLDivElement>(null);
 
-  // 1. Fetch data otomatis dari URL menggunakan Octane useEffect
   function loadDataTable() {
     if (url) {
       setDataTable((prev: any) => ({ ...prev, statusCode: 202 }));
@@ -157,7 +180,6 @@ export default function Table({
     }
   }
 
-  // 6. Delete Handler with Confirm Dialog
   function handleDelete() {
     if (onDelete) {
       onDelete((noReload) => {
@@ -234,7 +256,6 @@ export default function Table({
   const effectiveData = DataTable.data ?? data;
   const effectiveSelected = DataTable.selectedRows ?? selectedRows;
 
-  // 3. Client-side vs Server-side pagination slicing
   const perPage = fmParams?.values?.per_page ?? 50;
   const currentPage = fmParams?.values?.page ?? 1;
   const dataPaginateds = url || !fmParams?.values?.per_page
@@ -277,7 +298,6 @@ export default function Table({
                 const isCurrentCol = sortingVal?.replace(/^-/, '') === col.name;
                 const isDesc = sortingVal?.startsWith?.('-');
 
-                // 2. Sorting UI indicator classes
                 const sortClass = isCurrentCol
                   ? isDesc
                     ? 'table-sorting-desc text-pink-400 font-bold'
@@ -320,7 +340,7 @@ export default function Table({
                         />
                       </span>
                     )}
-                    {col.label}
+                    {renderOctaneChild(col.label)}
                     {isCurrentCol ? (isDesc ? ' ↓' : ' ↑') : null}
                   </th>
                 );
@@ -356,7 +376,6 @@ export default function Table({
                       {...(col.td ?? {})}
                       className={`px-4 py-3 ${col.td?.className ?? ''}`}
                       title={col.td?.title ?? (col.name === '#actions' ? '#actions' : undefined)}
-                      // 7. Automatic Tooltip on hover
                       onMouseEnter={(e: any) => {
                         col.td?.onMouseEnter?.(e);
                         if (!noTooltip && !e.target.title) e.target.title = e.currentTarget.innerText;
@@ -398,12 +417,12 @@ export default function Table({
                                     : 'text-sky-300 hover:border-sky-500'
                                 } ${act.className ?? ''}`}
                               >
-                                {act.icon && <span className="mr-1">{act.icon}</span>}
+                                {act.icon && <span className="mr-1">{renderOctaneChild(act.icon)}</span>}
                                 {act.label}
                               </button>
                             ))
                           ) : col.render ? (
-                            col.render(dataRow, indexDataRow + 1)
+                            renderOctaneChild(col.render(dataRow, indexDataRow + 1))
                           ) : null}
                           <span
                             className="h-7 w-7 shrink-0 flex items-center justify-center rounded-full cursor-pointer hover:bg-slate-800 text-slate-400 hover:text-white transition ml-1"
@@ -423,7 +442,7 @@ export default function Table({
                           </span>
                         </div>
                       ) : col.render ? (
-                        col.render(dataRow, indexDataRow + 1)
+                        renderOctaneChild(col.render(dataRow, indexDataRow + 1))
                       ) : (
                         <span>{dataRow[col?.name]}</span>
                       )}
@@ -475,7 +494,7 @@ export default function Table({
               }}
               className="w-full px-4 py-2 text-left hover:bg-slate-800 flex items-center gap-2 text-slate-300 hover:text-white transition"
             >
-              {act.icon}
+              {renderOctaneChild(act.icon)}
               <span>{act.label}</span>
             </button>
           ))}
@@ -495,7 +514,7 @@ export default function Table({
                 onClick={() => act.onClick?.(effectiveSelected ?? [])}
                 className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs transition flex items-center gap-1.5"
               >
-                {act.icon}
+                {renderOctaneChild(act.icon)}
                 <span>{act.label}</span>
               </button>
             ))}
