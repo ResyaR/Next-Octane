@@ -31,29 +31,33 @@ export function OctaneTestTable({
     children: [
       /* Header Controls */
       createElement('div', {
+        key: 'header-controls',
         className: 'flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4',
         children: [
           createElement('div', {
+            key: 'header-title-box',
             className: 'flex flex-col gap-1',
             children: [
               createElement('div', {
+                key: 'title-row',
                 className: 'flex items-center gap-2',
                 children: [
-                  createElement('span', { className: 'h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse' }),
-                  createElement('h3', { className: 'text-lg font-bold text-white tracking-tight', children: 'Tabel Pengguna Octane Engine' })
+                  createElement('span', { key: 'dot', className: 'h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse' }),
+                  createElement('h3', { key: 'title', className: 'text-lg font-bold text-white tracking-tight', children: 'Tabel Pengguna Octane Engine' })
                 ]
               }),
-              createElement('p', { className: 'text-xs text-slate-400', children: 'Tabel data pengguna standar yang diproses & dirender via <OctaneCompat />' })
+              createElement('p', { key: 'subtitle', className: 'text-xs text-slate-400', children: 'Tabel data pengguna standar yang diproses & dirender via <OctaneCompat />' })
             ]
           }),
 
           /* Filter Buttons & Refresh */
           createElement('div', {
+            key: 'filter-buttons-box',
             className: 'flex flex-wrap items-center gap-2',
             children: [
               ...['Semua', 'Aktif', 'Cuti', 'Non Aktif'].map(status =>
                 createElement('button', {
-                  key: status,
+                  key: `btn-${status}`,
                   onClick: () => onFilterChange(status),
                   className: `px-3 py-1 rounded-full text-xs font-mono transition ${
                     filterStatus === status
@@ -64,6 +68,7 @@ export function OctaneTestTable({
                 })
               ),
               createElement('button', {
+                key: 'btn-refresh',
                 onClick: onRefresh,
                 className: 'ml-2 px-3 py-1 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-medium text-xs transition active:scale-95 shadow-md shadow-pink-950/30',
                 children: '🔄 Muat Ulang Data'
@@ -75,23 +80,27 @@ export function OctaneTestTable({
 
       /* Table Container */
       createElement('div', {
+        key: 'table-container',
         className: 'w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 font-mono text-xs',
         children: [
           createElement('table', {
+            key: 'main-table',
             className: 'w-full text-left border-collapse',
             children: [
               /* Table Head */
               createElement('thead', {
+                key: 'table-head',
                 className: 'bg-slate-900/90 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800',
                 children: [
                   createElement('tr', {
+                    key: 'head-row',
                     children: [
-                      createElement('th', { className: 'p-3.5', children: 'ID Pengguna' }),
-                      createElement('th', { className: 'p-3.5', children: 'Nama Lengkap' }),
-                      createElement('th', { className: 'p-3.5', children: 'Email' }),
-                      createElement('th', { className: 'p-3.5', children: 'Peran / Jabatan' }),
-                      createElement('th', { className: 'p-3.5', children: 'Departemen' }),
-                      createElement('th', { className: 'p-3.5 text-right', children: 'Status' }),
+                      createElement('th', { key: 'h-id', className: 'p-3.5', children: 'ID Pengguna' }),
+                      createElement('th', { key: 'h-name', className: 'p-3.5', children: 'Nama Lengkap' }),
+                      createElement('th', { key: 'h-email', className: 'p-3.5', children: 'Email' }),
+                      createElement('th', { key: 'h-role', className: 'p-3.5', children: 'Peran / Jabatan' }),
+                      createElement('th', { key: 'h-dept', className: 'p-3.5', children: 'Departemen' }),
+                      createElement('th', { key: 'h-status', className: 'p-3.5 text-right', children: 'Status' }),
                     ]
                   })
                 ]
@@ -99,20 +108,23 @@ export function OctaneTestTable({
 
               /* Table Body */
               createElement('tbody', {
+                key: 'table-body',
                 className: 'divide-y divide-slate-800/60 text-slate-300',
                 children: filteredPeople.map((person) =>
                   createElement('tr', {
                     key: person.id,
                     className: 'hover:bg-slate-900/50 transition',
                     children: [
-                      createElement('td', { className: 'p-3.5 text-pink-400 font-semibold', children: person.id }),
-                      createElement('td', { className: 'p-3.5 font-medium text-white', children: person.name }),
-                      createElement('td', { className: 'p-3.5 text-slate-400', children: person.email }),
-                      createElement('td', { className: 'p-3.5 text-slate-200', children: person.role }),
-                      createElement('td', { className: 'p-3.5 text-slate-400', children: person.department }),
+                      createElement('td', { key: 'c-id', className: 'p-3.5 text-pink-400 font-semibold', children: person.id }),
+                      createElement('td', { key: 'c-name', className: 'p-3.5 font-medium text-white', children: person.name }),
+                      createElement('td', { key: 'c-email', className: 'p-3.5 text-slate-400', children: person.email }),
+                      createElement('td', { key: 'c-role', className: 'p-3.5 text-slate-200', children: person.role }),
+                      createElement('td', { key: 'c-dept', className: 'p-3.5 text-slate-400', children: person.department }),
                       createElement('td', {
+                        key: 'c-status',
                         className: 'p-3.5 text-right',
                         children: createElement('span', {
+                          key: 'badge-span',
                           className: `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${
                             person.status === 'Aktif'
                               ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
@@ -131,7 +143,10 @@ export function OctaneTestTable({
                                   : 'bg-slate-500'
                               }`
                             }),
-                            person.status
+                            createElement('span', {
+                              key: 'label',
+                              children: person.status
+                            })
                           ]
                         })
                       })
