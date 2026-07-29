@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   },
   webpack: (config) => {
     config.module.rules.push({
-      test: /\.(ts|tsx|tsrx)$/,
+      test: /\.tsrx$/,
       use: [
         {
           loader: "@octanejs/rspack-plugin/loader",

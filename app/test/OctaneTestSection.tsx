@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { createElement as createOctaneElement } from 'octane';
 import { OctaneCompat } from 'octane/react';
-import Table, { typePrototypeTable } from '../components/Table';
+import Table, { typePrototypeTable } from '../components/Table.tsrx';
 import { OctaneTestCard } from './OctaneTestCard';
 
 export function OctaneTestSection() {
@@ -31,24 +30,24 @@ export function OctaneTestSection() {
     {
       name: 'status',
       label: 'Status',
-      render: (row: any) =>
-        createOctaneElement('span', {
-          className: `px-2.5 py-0.5 rounded text-[11px] font-medium border ${
-            row.status === 'Aktif'
-              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
-              : row.status === 'Cuti'
-              ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
-              : 'bg-slate-800 text-slate-400 border-slate-700'
-          }`,
-          children: row.status
-        })
+      render: (row: any) => (
+        <span className={`px-2.5 py-0.5 rounded text-[11px] font-medium border ${
+          row.status === 'Aktif'
+            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+            : row.status === 'Cuti'
+            ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
+            : 'bg-slate-800 text-slate-400 border-slate-700'
+        }`}>
+          {row.status}
+        </span>
+      )
     },
     { name: '#actions', label: 'Aksi' }
   ];
 
   const actionsSingle = [
-    { label: 'detail', onClick: (row: any) => alert(`[Aksi Octane Table] Detail: ${row.name}`) },
-    { label: 'edit', onClick: (row: any) => alert(`[Aksi Octane Table] Edit: ${row.name}`) },
+    { label: 'detail', onClick: (row: any) => alert(`[Octane .tsrx Table] Detail: ${row.name}`) },
+    { label: 'edit', onClick: (row: any) => alert(`[Octane .tsrx Table] Edit: ${row.name}`) },
     {
       label: 'hapus',
       onClick: (row: any) => {
@@ -97,17 +96,17 @@ export function OctaneTestSection() {
         }}
       />
 
-      {/* Pure Octane Engine Table Component (Table.tsx) Hosted via OctaneCompat */}
+      {/* Pure Native Octane .tsrx Table Component Hosted via OctaneCompat */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse" />
             <h3 className="text-base font-semibold text-white tracking-tight">
-              Tabel Pengguna Enterprise (Pure Octane Table.tsx via &lt;OctaneCompat /&gt;)
+              Tabel Pengguna Enterprise (Native Octane Table.tsrx via &lt;OctaneCompat /&gt;)
             </h3>
           </div>
           <span className="text-xs font-mono text-pink-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
-            Table.tsx (Octane Engine)
+            Table.tsrx (Compiled by Octane Loader)
           </span>
         </div>
 
