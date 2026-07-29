@@ -1,5 +1,4 @@
 import { useState } from 'octane';
-import { OctaneCompat } from 'octane/react';
 import Table, { typePrototypeTable } from '../components/Table.tsrx';
 import { OctaneTestCard } from './OctaneTestCard.tsrx';
 
@@ -81,26 +80,23 @@ export function OctaneTestSection() {
 
   return (
     <section className="w-full flex flex-col gap-8">
-      {/* Official Octane Island Subtree Hosted via OctaneCompat */}
-      <OctaneCompat
-        component={OctaneTestCard}
-        props={{
-          count: testCount,
-          engineMode,
-          onIncrement: handleIncrement,
-          onDecrement: handleDecrement,
-          onToggleMode: handleToggleMode,
-          onReset: handleReset,
-        }}
+      {/* Native Octane Component to Octane Component Rendering */}
+      <OctaneTestCard
+        count={testCount}
+        engineMode={engineMode}
+        onIncrement={handleIncrement}
+        onDecrement={handleDecrement}
+        onToggleMode={handleToggleMode}
+        onReset={handleReset}
       />
 
-      {/* Pure Native Octane .tsrx Table Component Hosted via OctaneCompat */}
+      {/* Native Octane Component to Octane Table Rendering */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-400 animate-pulse" />
             <h3 className="text-base font-semibold text-white tracking-tight">
-              Tabel Pengguna Enterprise (Native Octane Table.tsrx via &lt;OctaneCompat /&gt;)
+              Tabel Pengguna Enterprise (Native Octane Table.tsrx)
             </h3>
           </div>
           <span className="text-xs font-mono text-pink-400 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-full">
@@ -108,17 +104,14 @@ export function OctaneTestSection() {
           </span>
         </div>
 
-        <OctaneCompat
-          component={Table}
-          props={{
-            prototypeTable: prototypes,
-            actionsSingle: actionsSingle as any,
-            data: tableData,
-            selectedRows,
-            primaryKey: 'id',
-            onToggleSelectAll: handleToggleSelectAll,
-            onToggleSelectRow: handleToggleSelectRow,
-          }}
+        <Table
+          prototypeTable={prototypes}
+          actionsSingle={actionsSingle as any}
+          data={tableData}
+          selectedRows={selectedRows}
+          primaryKey="id"
+          onToggleSelectAll={handleToggleSelectAll}
+          onToggleSelectRow={handleToggleSelectRow}
         />
       </div>
     </section>
